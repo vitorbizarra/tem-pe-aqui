@@ -26,9 +26,11 @@ import type { MapFilters } from "@/lib/validation/map-filters";
 import { plantIcon } from "./plant-icon";
 import { PlantPopupContent } from "./plant-popup";
 
-/** Center of Brazil: the whole country fits at zoom 4 on a phone. */
-const DEFAULT_CENTER: [number, number] = [-14.5, -51.5];
-const DEFAULT_ZOOM = 4;
+/** Brazil, south-west and north-east corners: the initial view fits the whole country on any screen. */
+const BRAZIL_BOUNDS: [[number, number], [number, number]] = [
+  [-33.8, -74],
+  [5.3, -34.8],
+];
 const APPROXIMATE_RADIUS_M = 250;
 const FETCH_DEBOUNCE_MS = 300;
 
@@ -44,8 +46,7 @@ export default function PlantMap({ filters, userLocation, focus }: Props) {
   return (
     <div className="relative isolate">
       <MapContainer
-        center={DEFAULT_CENTER}
-        zoom={DEFAULT_ZOOM}
+        bounds={BRAZIL_BOUNDS}
         minZoom={3}
         scrollWheelZoom
         className="h-[60dvh] min-h-80 w-full rounded-xl border border-ink/15"
