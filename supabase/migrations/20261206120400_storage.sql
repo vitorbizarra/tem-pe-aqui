@@ -35,6 +35,7 @@ on storage.objects for insert
 to authenticated
 with check (
   bucket_id = 'plant-photos'
+  and owner_id = (select auth.uid())::text
   and name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.webp$'
   and private.recent_upload_count() < 20
 );
