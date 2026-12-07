@@ -33,6 +33,7 @@ const BRAZIL_BOUNDS: [[number, number], [number, number]] = [
 ];
 const APPROXIMATE_RADIUS_M = 250;
 const FETCH_DEBOUNCE_MS = 300;
+const AREA_MIN_ZOOM = 14;
 
 export type MapFocus = { lat: number; lng: number; zoom: number; key: number };
 
@@ -106,7 +107,8 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
     }, FETCH_DEBOUNCE_MS);
   }, [map, filters]);
 
-  useMapEvents({ moveend: scheduleLoad });
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvents({ moveend: scheduleLoad, zoomend: () => setZoom(map.getZoom()) });
 
   // Initial load and reload when filters change.
   useEffect(() => {
@@ -114,48 +116,53 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
     return () => window.clearTimeout(timer.current);
   }, [scheduleLoad]);
 
-  const exact = state.plants.filter((plant) => plant.precision === "exact");
-  const approximate = state.plants.filter((plant) => plant.precision === "approximate");
+  // The 250 m area only makes sense close up; farther out the badge icon is enough.
+  const showAreas = zoom >= AREA_MIN_ZOOM;
 
   return (
     <>
       <MarkerClusterGroup chunkedLoading>
-        {exact.map((plant) => (
-          <Marker
-            key={plant.id}
-            position={[plant.lat, plant.lng]}
-            icon={plantIcon(plant.status === "uncertain")}
-            title={plant.species_name}
-            alt={plant.species_name}
-          >
-            <Popup>
-              <PlantPopupContent plant={plant} />
-            </Popup>
-          </Marker>
-        ))}
+        {state.plants.map((plant) => {
+          const uncertain = plant.status === "uncertain";
+          const approximate = plant.precision === "approximate";
+          return (
+            <Marker
+              key={plant.id}
+              position={[plant.lat, plant.lng]}
+              icon={plantIcon({ uncertain, approximate })}
+              title={approximate ? `${plant.species_name} (localização aproximada)` : plant.species_name}
+              alt={plant.species_name}
+            >
+              <Popup>
+                <PlantPopupContent plant={plant} />
+              </Popup>
+            </Marker>
+          );
+        })}
       </MarkerClusterGroup>
 
-      {approximate.map((plant) => {
-        const uncertain = plant.status === "uncertain";
-        return (
-          <Circle
-            key={plant.id}
-            center={[plant.lat, plant.lng]}
-            radius={APPROXIMATE_RADIUS_M}
-            pathOptions={{
-              color: uncertain ? "#7d8a80" : "#23642d",
-              fillColor: uncertain ? "#7d8a80" : "#2f7d3a",
-              fillOpacity: uncertain ? 0.08 : 0.18,
-              weight: 2,
-              dashArray: uncertain ? "6 6" : undefined,
-            }}
-          >
-            <Popup>
-              <PlantPopupContent plant={plant} />
-            </Popup>
-          </Circle>
-        );
-      })}
+      {showAreas
+        ? state.plants
+            .filter((plant) => plant.precision === "approximate")
+            .map((plant) => {
+              const uncertain = plant.status === "uncertain";
+              return (
+                <Circle
+                  key={plant.id}
+                  center={[plant.lat, plant.lng]}
+                  radius={APPROXIMATE_RADIUS_M}
+                  interactive={false}
+                  pathOptions={{
+                    color: uncertain ? "#7d8a80" : "#23642d",
+                    fillColor: uncertain ? "#7d8a80" : "#2f7d3a",
+                    fillOpacity: uncertain ? 0.08 : 0.15,
+                    weight: 2,
+                    dashArray: "6 6",
+                  }}
+                />
+              );
+            })
+        : null}
 
       <MapNotice state={state} />
     </>
