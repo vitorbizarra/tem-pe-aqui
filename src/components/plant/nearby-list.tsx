@@ -16,7 +16,11 @@ export function NearbyList({ plants, radiusKm, speciesName }: Props) {
         {speciesName
           ? `Nenhum pé de ${speciesName} cadastrado num raio de ${radiusKm} km.`
           : `Nenhum pé cadastrado num raio de ${radiusKm} km.`}{" "}
-        Se você conhece um, cadastre para ajudar outras pessoas.
+        Se você conhece um,{" "}
+        <Link href="/cadastrar" className="font-semibold text-leaf-700 underline">
+          cadastre
+        </Link>{" "}
+        para ajudar outras pessoas.
       </p>
     );
   }
