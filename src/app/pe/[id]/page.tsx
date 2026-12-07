@@ -47,6 +47,19 @@ export default async function PlantPage({ params, searchParams }: Props) {
         {plant.scientific_name ? <p className="text-ink-muted italic">{plant.scientific_name}</p> : null}
       </header>
 
+      {plant.status === "removed" ? (
+        <p role="note" className="rounded-xl border border-ink/20 bg-white p-4 font-medium text-ink">
+          Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página.
+        </p>
+      ) : null}
+
+      {plant.status === "under_review" ? (
+        <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
+          Este pé está oculto e em revisão: algumas pessoas avisaram que a espécie pode estar errada. Um
+          administrador vai conferir.
+        </p>
+      ) : null}
+
       {justCreated && plant.is_owner ? (
         <p
           role="status"
@@ -56,7 +69,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
         </p>
       ) : null}
 
-      {plant.is_owner ? (
+      {plant.is_owner && plant.status !== "removed" ? (
         <div className="flex flex-wrap gap-3">
           <Link
             href={`/meus-pes/${plant.id}/editar`}
