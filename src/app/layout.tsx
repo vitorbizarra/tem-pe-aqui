@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import "./globals.css";
+
 export const metadata: Metadata = {
   title: "Tem Pé Aqui",
   description: "Encontre o pé de planta mais perto de você.",
