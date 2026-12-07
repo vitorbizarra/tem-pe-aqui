@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { z } from "zod";
+
+import { getPublicEnv } from "@/lib/env";
+import { formatLastConfirmed } from "@/lib/format";
+import { plantPhotoUrl } from "@/lib/plants/photos";
+import { fetchPlant } from "@/lib/plants/queries";
+import { createClient } from "@/lib/supabase/server";
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+const loadPlant = cache(async (id: string) => {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await createClient();
+  return fetchPlant(supabase, id);
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const plant = await loadPlant((await params).id);
+  return plant ? { title: `Pé de ${plant.species_name}` } : { title: "Pé não encontrado" };
+}
+
+export default async function PlantPage({ params }: Props) {
+  const plant = await loadPlant((await params).id);
+  if (!plant) notFound();
+
+  const { supabaseUrl } = getPublicEnv();
+  const approximate = plant.precision === "approximate";
+  const osmUrl = `https://www.openstreetmap.org/?mlat=${plant.lat}&mlon=${plant.lng}#map=${approximate ? 16 : 18}/${plant.lat}/${plant.lng}`;
+
+  return (
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:py-8">
+      <Link href={`/?especie=${plant.species_id}`} className="text-sm font-semibold text-leaf-700 underline">
+        ← Ver todos os pés de {plant.species_name}
+      </Link>
+
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold text-leaf-900 sm:text-3xl">Pé de {plant.species_name}</h1>
+        {plant.scientific_name ? <p className="text-ink-muted italic">{plant.scientific_name}</p> : null}
+      </header>
+
+      {plant.status === "uncertain" ? (
+        <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
+          Algumas pessoas avisaram que não encontraram este pé. Ele pode ter sido cortado ou removido.
+        </p>
+      ) : null}
+
+      {plant.photo_paths.length > 0 ? (
+        <ul aria-label="Fotos" className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4">
+          {plant.photo_paths.map((path, index) => (
+            <li
+              key={path}
+              className="relative aspect-[4/3] w-[85%] shrink-0 snap-center overflow-hidden rounded-xl bg-leaf-50 sm:w-[70%]"
+            >
+              <Image
+                src={plantPhotoUrl(supabaseUrl, path)}
+                alt={`Foto ${index + 1} do pé de ${plant.species_name}`}
+                fill
+                unoptimized
+                sizes="(min-width: 640px) 70vw, 85vw"
+                className="object-cover"
+                priority={index === 0}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <dl className="grid gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:grid-cols-2">
+        <Detail term="Última confirmação">{formatLastConfirmed(plant.last_confirmed_at)}</Detail>
+        <Detail term="Localização">
+          {approximate
+            ? "Aproximada: em algum lugar num raio de ~250 m do ponto"
+            : "Exata: no ponto marcado no mapa"}
+        </Detail>
+        {plant.is_private_property ? (
+          <Detail term="Local particular">
+            Fica em propriedade particular: peça licença antes de colher.
+          </Detail>
+        ) : null}
+        {plant.notes ? <Detail term="Observações">{plant.notes}</Detail> : null}
+      </dl>
+
+      {approximate ? (
+        <p className="text-sm text-ink-muted">
+          Quem cadastrou preferiu não mostrar o ponto exato. Procure pela planta nos arredores.
+        </p>
+      ) : null}
+
+      <a
+        href={osmUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-12 items-center justify-center rounded-xl border border-leaf-700 px-5 font-semibold text-leaf-800 hover:bg-leaf-50"
+      >
+        Abrir no OpenStreetMap
+        <span className="sr-only"> (abre em nova aba)</span>
+      </a>
+    </article>
+  );
+}
+
+function Detail({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-sm font-semibold text-ink-muted">{term}</dt>
+      <dd className="text-ink">{children}</dd>
+    </div>
+  );
+}
