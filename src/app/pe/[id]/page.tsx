@@ -75,7 +75,9 @@ export default async function PlantPage({ params }: Props) {
       <dl className="grid gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:grid-cols-2">
         <Detail term="Última confirmação">{formatLastConfirmed(plant.last_confirmed_at)}</Detail>
         <Detail term="Localização">
-          {approximate ? "Aproximada (num raio de ~250 m)" : "No ponto do mapa (com até ~250 m de desvio)"}
+          {approximate
+            ? "Aproximada: em algum lugar num raio de ~250 m do ponto"
+            : "Exata: no ponto marcado no mapa"}
         </Detail>
         {plant.is_private_property ? (
           <Detail term="Local particular">
@@ -85,9 +87,11 @@ export default async function PlantPage({ params }: Props) {
         {plant.notes ? <Detail term="Observações">{plant.notes}</Detail> : null}
       </dl>
 
-      <p className="text-sm text-ink-muted">
-        Para proteger quem cadastrou, o ponto mostrado é deslocado alguns metros do lugar exato.
-      </p>
+      {approximate ? (
+        <p className="text-sm text-ink-muted">
+          Quem cadastrou preferiu não mostrar o ponto exato. Procure pela planta nos arredores.
+        </p>
+      ) : null}
 
       <a
         href={osmUrl}
