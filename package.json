@@ -7,7 +7,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts"
+    "db:types": "supabase gen types typescript --schema public > src/types/database.ts"
   },
   "devDependencies": {
     "supabase": "^3.5.0"
