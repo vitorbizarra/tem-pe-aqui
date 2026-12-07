@@ -40,6 +40,11 @@ export function PlantEditForm(props: Props) {
       Math.abs(location.location.lng - props.location.lng) > 1e-6);
   const reshuffles = location.precision === "approximate" && (moved || props.precision !== "approximate");
 
+  function changeLocation(value: LocationValue) {
+    setLocation(value);
+    if (locationProblem(value) === null) setError(null);
+  }
+
   async function save() {
     setError(null);
     const problem = locationProblem(location);
@@ -66,7 +71,7 @@ export function PlantEditForm(props: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <LocationFields value={location} onChange={setLocation} initial={location.location} />
+      <LocationFields value={location} onChange={changeLocation} initial={location.location} />
       {reshuffles ? (
         <p role="note" className="text-sm text-ink">
           Ao salvar, a região mostrada para outras pessoas será sorteada de novo em volta do novo ponto.

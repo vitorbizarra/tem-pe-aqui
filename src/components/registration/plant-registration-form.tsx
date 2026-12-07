@@ -48,6 +48,17 @@ export function PlantRegistrationForm() {
     headingRef.current?.focus();
   }, [step]);
 
+  // Clear a validation message once the person fixes what it pointed at.
+  function changeLocation(value: LocationValue) {
+    setLocation(value);
+    if (locationProblem(value) === null) setError(null);
+  }
+
+  function changePhotos(value: PickedPhoto[]) {
+    setPhotos(value);
+    if (value.length > 0) setError(null);
+  }
+
   function goTo(next: Step) {
     setError(null);
     setStep(next);
@@ -153,12 +164,12 @@ export function PlantRegistrationForm() {
       ) : null}
 
       {step === 1 ? (
-        <LocationFields value={location} onChange={setLocation} initial={location.location} />
+        <LocationFields value={location} onChange={changeLocation} initial={location.location} />
       ) : null}
 
       {step === 2 ? (
         <div className="flex flex-col gap-6">
-          <PhotoPicker photos={photos} onChange={setPhotos} disabled={submitting} />
+          <PhotoPicker photos={photos} onChange={changePhotos} disabled={submitting} />
           <NotesField
             value={notes}
             onChange={setNotes}
