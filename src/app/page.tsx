@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     .select("main_common_name")
     .eq("id", filters.speciesId)
     .maybeSingle();
-  return data ? { title: `Onde tem ${data.main_common_name}` } : {};
+  return data ? { title: { absolute: `Onde tem ${data.main_common_name} · Tem Pé Aqui` } } : {};
 }
 
 export default async function HomePage({ searchParams }: Props) {
