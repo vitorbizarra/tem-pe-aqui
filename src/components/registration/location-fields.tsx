@@ -22,7 +22,7 @@ export type LocationValue = {
 type Props = {
   value: LocationValue;
   onChange: (value: LocationValue) => void;
-  initial: { lat: number; lng: number } | null;
+  initial: { lat: number; lng: number; zoom?: number } | null;
 };
 
 export function locationProblem(value: LocationValue): string | null {

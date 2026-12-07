@@ -10,7 +10,7 @@ export type PickerFocus = { lat: number; lng: number; zoom: number; key: number 
 
 type Props = {
   /** Starting point (editing an existing plant). Without it the map shows Brazil. */
-  initial: { lat: number; lng: number } | null;
+  initial: { lat: number; lng: number; zoom?: number } | null;
   focus: PickerFocus | null;
   onChange: (location: PickedLocation) => void;
 };
@@ -29,7 +29,9 @@ export default function LocationPicker({ initial, focus, onChange }: Props) {
   return (
     <div className="relative isolate">
       <MapContainer
-        {...(initial ? { center: [initial.lat, initial.lng], zoom: 18 } : { bounds: BRAZIL_BOUNDS })}
+        {...(initial
+          ? { center: [initial.lat, initial.lng], zoom: initial.zoom ?? 18 }
+          : { bounds: BRAZIL_BOUNDS })}
         minZoom={3}
         maxZoom={19}
         scrollWheelZoom
