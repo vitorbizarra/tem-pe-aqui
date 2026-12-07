@@ -4,6 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(20);
 
+-- Start from an empty plants table (rolled back at the end) so local sample
+-- data from seed.dev.sql cannot affect counts or ordering.
+delete from public.plants;
+
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-000000000001', 'owner@test.local');
 
