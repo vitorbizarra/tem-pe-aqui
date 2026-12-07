@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { plantErrorMessage } from "@/lib/plants/errors";
-import { updatePlant } from "@/lib/plants/mutations";
+import { hasMoved, updatePlant } from "@/lib/plants/mutations";
 import { createClient } from "@/lib/supabase/client";
 import { firstIssue, plantDetailsSchema, type Precision } from "@/lib/validation/plant-form";
 
@@ -34,10 +34,7 @@ export function PlantEditForm(props: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const moved =
-    location.location !== null &&
-    (Math.abs(location.location.lat - props.location.lat) > 1e-6 ||
-      Math.abs(location.location.lng - props.location.lng) > 1e-6);
+  const moved = location.location !== null && hasMoved(props.location, location.location);
   const reshuffles = location.precision === "approximate" && (moved || props.precision !== "approximate");
 
   function changeLocation(value: LocationValue) {
@@ -60,7 +57,7 @@ export function PlantEditForm(props: Props) {
 
     setSaving(true);
     try {
-      await updatePlant(createClient(), props.plantId, parsed.data);
+      await updatePlant(createClient(), props.plantId, parsed.data, props.location);
       router.push("/meus-pes");
       router.refresh();
     } catch (caught) {

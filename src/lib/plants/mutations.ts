@@ -53,11 +53,28 @@ export async function fetchMyPlants(client: Client): Promise<MyPlant[]> {
   return data ?? [];
 }
 
-export async function updatePlant(client: Client, plantId: string, details: PlantDetails): Promise<void> {
+/** Less than this (~10 cm) counts as "not moved": map round trips add tiny float noise. */
+const MOVE_EPSILON_DEG = 1e-6;
+
+export function hasMoved(from: { lat: number; lng: number }, to: { lat: number; lng: number }): boolean {
+  return Math.abs(from.lat - to.lat) > MOVE_EPSILON_DEG || Math.abs(from.lng - to.lng) > MOVE_EPSILON_DEG;
+}
+
+/**
+ * Sends the location only when it really moved. Any change to the location
+ * makes the database draw a new public point for approximate plants, and
+ * several public points around the same place could be averaged to find it.
+ */
+export async function updatePlant(
+  client: Client,
+  plantId: string,
+  details: PlantDetails,
+  savedLocation: { lat: number; lng: number },
+): Promise<void> {
   const { error } = await client
     .from("plants")
     .update({
-      location: toEwktPoint(details.location),
+      ...(hasMoved(savedLocation, details.location) ? { location: toEwktPoint(details.location) } : {}),
       precision: details.precision,
       is_private_property: details.isPrivateProperty,
       notes: details.notes,
