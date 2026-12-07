@@ -25,7 +25,13 @@ function areaSvg(fill: string) {
 const cache = new Map<string, L.DivIcon>();
 
 /** Map icon for a plant: pin for exact, round badge for approximate; grey when uncertain. */
-export function plantIcon({ uncertain, approximate }: { uncertain: boolean; approximate: boolean }): L.DivIcon {
+export function plantIcon({
+  uncertain,
+  approximate,
+}: {
+  uncertain: boolean;
+  approximate: boolean;
+}): L.DivIcon {
   const key = `${uncertain}-${approximate}`;
   let icon = cache.get(key);
   if (!icon) {
