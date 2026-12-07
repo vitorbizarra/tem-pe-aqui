@@ -12,40 +12,57 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold text-leaf-800"
+          className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold text-leaf-800 max-[400px]:text-base"
         >
           <LeafMark />
           Tem Pé Aqui
         </Link>
 
-        {user ? (
-          <div className="flex items-center gap-2">
-            <span className="flex items-center gap-2 text-sm font-medium text-ink">
-              <span
-                aria-hidden="true"
-                className="flex size-8 items-center justify-center rounded-full bg-leaf-100 font-bold text-leaf-800"
-              >
-                {initialOf(user.firstName)}
-              </span>
-              <span className="max-sm:sr-only">{user.firstName}</span>
-            </span>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="min-h-11 rounded-lg px-3 text-sm font-semibold text-leaf-700 hover:bg-leaf-50"
-              >
-                Sair
-              </button>
-            </form>
-          </div>
-        ) : (
+        <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
           <Link
-            href="/entrar"
-            className="flex min-h-11 items-center rounded-xl bg-leaf-700 px-4 text-sm font-semibold text-white hover:bg-leaf-800"
+            href="/cadastrar"
+            className="flex min-h-11 items-center gap-1 rounded-xl bg-leaf-700 px-3 text-sm font-semibold text-white hover:bg-leaf-800"
           >
-            Entrar
+            <span aria-hidden="true" className="text-lg leading-none">
+              +
+            </span>
+            Cadastrar
           </Link>
-        )}
+          {user ? (
+            <>
+              <Link
+                href="/meus-pes"
+                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink hover:bg-leaf-50"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 items-center justify-center rounded-full bg-leaf-100 font-bold text-leaf-800"
+                >
+                  {initialOf(user.firstName)}
+                </span>
+                <span className="sr-only">Meus pés ({user.firstName})</span>
+                <span aria-hidden="true" className="max-sm:hidden">
+                  Meus pés
+                </span>
+              </Link>
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-lg px-3 text-sm font-semibold text-leaf-700 hover:bg-leaf-50"
+                >
+                  Sair
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/entrar"
+              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-leaf-700 hover:bg-leaf-50"
+            >
+              Entrar
+            </Link>
+          )}
+        </nav>
       </div>
     </header>
   );
