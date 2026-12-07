@@ -7,7 +7,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --schema public > src/types/database.ts",
+    "db:types": "supabase gen types typescript --schema public > src/types/database.ts && prettier --write src/types/database.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
