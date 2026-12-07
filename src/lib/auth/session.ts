@@ -1,5 +1,7 @@
 import "server-only";
 
+import { redirect } from "next/navigation";
+
 import { displayFirstName } from "@/lib/auth/display-name";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,4 +24,14 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: data.claims.sub,
     firstName: displayFirstName(metadata.full_name ?? metadata.name),
   };
+}
+
+/**
+ * The signed-in user, or a redirect to the login page that brings the person
+ * back to `returnTo` afterwards. Use at the top of pages that need login.
+ */
+export async function requireUser(returnTo: string): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/entrar?next=${encodeURIComponent(returnTo)}`);
+  return user;
 }

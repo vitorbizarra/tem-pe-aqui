@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 
 type Props = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const loadPlant = cache(async (id: string) => {
@@ -26,8 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return plant ? { title: `Pé de ${plant.species_name}` } : { title: "Pé não encontrado" };
 }
 
-export default async function PlantPage({ params }: Props) {
+export default async function PlantPage({ params, searchParams }: Props) {
   const plant = await loadPlant((await params).id);
+  const justCreated = (await searchParams).novo === "1";
   if (!plant) notFound();
 
   const { supabaseUrl } = getPublicEnv();
@@ -44,6 +46,45 @@ export default async function PlantPage({ params }: Props) {
         <h1 className="text-2xl font-bold text-leaf-900 sm:text-3xl">Pé de {plant.species_name}</h1>
         {plant.scientific_name ? <p className="text-ink-muted italic">{plant.scientific_name}</p> : null}
       </header>
+
+      {plant.status === "removed" ? (
+        <p role="note" className="rounded-xl border border-ink/20 bg-white p-4 font-medium text-ink">
+          Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página.
+        </p>
+      ) : null}
+
+      {plant.status === "under_review" ? (
+        <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
+          Este pé está oculto e em revisão: algumas pessoas avisaram que a espécie pode estar errada. Um
+          administrador vai conferir.
+        </p>
+      ) : null}
+
+      {justCreated && plant.is_owner ? (
+        <p
+          role="status"
+          className="rounded-xl border border-leaf-600 bg-leaf-50 p-4 font-medium text-leaf-900"
+        >
+          Pronto! O pé foi cadastrado e já aparece no mapa. Obrigado por ajudar.
+        </p>
+      ) : null}
+
+      {plant.is_owner && plant.status !== "removed" ? (
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={`/meus-pes/${plant.id}/editar`}
+            className="flex min-h-11 items-center rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
+          >
+            Editar este pé
+          </Link>
+          <Link
+            href="/meus-pes"
+            className="flex min-h-11 items-center rounded-xl px-4 font-semibold text-leaf-800 underline"
+          >
+            Meus pés
+          </Link>
+        </div>
+      ) : null}
 
       {plant.status === "uncertain" ? (
         <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
