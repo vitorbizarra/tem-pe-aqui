@@ -57,7 +57,9 @@ export default async function PlantPage({ params, searchParams }: Props) {
 
       {plant.status === "removed" ? (
         <p role="note" className="rounded-xl border border-ink/20 bg-white p-4 font-medium text-ink">
-          Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página.
+          {plant.is_owner
+            ? "Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página."
+            : "Este pé foi removido. Ele não aparece mais no mapa nem na busca."}
         </p>
       ) : null}
 
