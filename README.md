@@ -5,6 +5,35 @@ Open, free website where anyone records **where a plant is growing** (rue, boldo
 - **Stack**: Next.js 16 (App Router) + React 19 + TypeScript, Supabase (Postgres + PostGIS, Auth with Google, Storage), Leaflet + OpenStreetMap, Tailwind CSS 4.
 - **Runs on free tiers only**: Vercel Hobby + Supabase Free.
 
+## Screenshots
+
+On a phone: the map, the plants near you, search by name and use, and a plant's details opened on the map.
+
+<p>
+  <img src="docs/screenshots/01-map-phone.png" alt="Map around Praça da Sé with plant pins, a search button and a locate button" width="200">
+  <img src="docs/screenshots/02-nearby-phone.png" alt="List of the plants nearest to the user, with distances" width="200">
+  <img src="docs/screenshots/03-search-phone.png" alt="Search panel with Arruda picked and the Medicinal use selected" width="200">
+  <img src="docs/screenshots/04-plant-details-phone.png" alt="Details of a rue plant under the map, with a directions button" width="200">
+</p>
+
+On a computer: search, uses and the nearby list in the sidebar; a plant's details.
+
+<p>
+  <img src="docs/screenshots/05-map-desktop.png" alt="Desktop map with the search, use filters and nearby list in a sidebar" width="410">
+  <img src="docs/screenshots/06-plant-details-desktop.png" alt="Desktop view with a plant's details in the sidebar" width="410">
+</p>
+
+Signed in: registering a plant (species, then location), the account menu and the admin review of species suggestions.
+
+<p>
+  <img src="docs/screenshots/07-register-plant-phone.png" alt="Registration step 1: picking the species" width="200">
+  <img src="docs/screenshots/08-register-location-phone.png" alt="Registration step 2: placing the pin on the map" width="200">
+  <img src="docs/screenshots/09-account-menu-phone.png" alt="Account menu with My plants, Administration and Sign out" width="200">
+  <img src="docs/screenshots/10-admin-suggestions-phone.png" alt="Admin page with a species suggestion, a similar-species warning and edit, approve and reject buttons" width="200">
+</p>
+
+The people and species suggestion shown are fictional test data.
+
 ## Quick start
 
 Requirements: Node.js 20+ and Docker Desktop running.
