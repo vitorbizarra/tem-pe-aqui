@@ -15,17 +15,17 @@ grant all on ids to public;
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "c0000000-0000-4000-8000-000000000001", "role": "authenticated"}';
-insert into ids select 'suggestion', public.suggest_species('Jambuu', 'Acmela oleracea', array['Agrião-do-pará', 'Jambu'], array['cha'], 'Descriçao com erro');
+insert into ids select 'suggestion', public.suggest_species('Plantaa teste', 'Testus erradus', array['Apelido um', 'Planta teste'], array['cha'], 'Descriçao com erro');
 
 -- Only admins -----------------------------------------------------------------------
 select throws_ok(
-  $$select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Jambu')$$,
+  $$select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Planta teste')$$,
   '42501', 'Apenas administradores.', 'the person who suggested cannot edit it through this function'
 );
 set local role anon;
 set local request.jwt.claims to '{"role": "anon"}';
 select throws_ok(
-  $$select public.update_species_suggestion(gen_random_uuid(), 'Jambu')$$,
+  $$select public.update_species_suggestion(gen_random_uuid(), 'Planta teste')$$,
   '42501', null, 'anon cannot call it'
 );
 
@@ -33,12 +33,12 @@ select throws_ok(
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "c0000000-0000-4000-8000-000000000009", "role": "authenticated"}';
 
--- The new main name ("Jambu") was one of the other names.
+-- The new main name ("Planta teste") was one of the other names.
 select lives_ok(
   $$select public.update_species_suggestion(
       (select id from ids where name = 'suggestion'),
-      ' Jambu ', 'Acmella oleracea', array['Agrião-do-pará', 'Abecedária', ' '], array['panc', 'tempero', 'naoexiste'],
-      'Folhas que deixam a boca dormente.'
+      ' Planta teste ', 'Testus editus', array['Apelido um', 'Apelido dois', ' '], array['panc', 'tempero', 'naoexiste'],
+      'Descrição corrigida.'
     )$$,
   'admin can edit a pending suggestion'
 );
@@ -46,12 +46,12 @@ select lives_ok(
 reset role;
 select is(
   (select row(main_common_name, scientific_name, description, status)::text from public.species where id = (select id from ids where name = 'suggestion')),
-  row('Jambu', 'Acmella oleracea', 'Folhas que deixam a boca dormente.', 'pending')::text,
+  row('Planta teste', 'Testus editus', 'Descrição corrigida.', 'pending')::text,
   'names and description are trimmed and saved; it stays pending'
 );
 select set_eq(
   $$select name || ':' || kind from public.species_names where species_id = (select id from ids where name = 'suggestion')$$,
-  array['Jambu:common', 'Acmella oleracea:scientific', 'Agrião-do-pará:alias', 'Abecedária:alias'],
+  array['Planta teste:common', 'Testus editus:scientific', 'Apelido um:alias', 'Apelido dois:alias'],
   'search names follow the edit (the old misspelled names are gone, blank names are skipped)'
 );
 select set_eq(
@@ -62,7 +62,7 @@ select set_eq(
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "c0000000-0000-4000-8000-000000000009", "role": "authenticated"}';
-select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Jambu', null, '{}', '{}', '');
+select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Planta teste', null, '{}', '{}', '');
 reset role;
 select is(
   (select row(scientific_name, description)::text from public.species where id = (select id from ids where name = 'suggestion')),
@@ -84,12 +84,12 @@ select is(
 set local role authenticated;
 set local request.jwt.claims to '{"sub": "c0000000-0000-4000-8000-000000000009", "role": "authenticated"}';
 select throws_ok(
-  $$select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Jambu', 'Ruta graveolens')$$,
+  $$select public.update_species_suggestion((select id from ids where name = 'suggestion'), 'Planta teste', 'Ruta graveolens')$$,
   '23505', 'Essa espécie já existe ou já foi sugerida.', 'cannot take the scientific name of another species'
 );
 select throws_ok(
   $$select public.update_species_suggestion(
-      (select id from ids where name = 'suggestion'), 'Jambu', null,
+      (select id from ids where name = 'suggestion'), 'Planta teste', null,
       array['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9', 'a10', 'a11'])$$,
   '22023', 'Envie no máximo 10 outros nomes.', 'at most 10 other names'
 );
