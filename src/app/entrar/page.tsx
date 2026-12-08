@@ -39,10 +39,7 @@ export default async function SignInPage({ searchParams }: Props) {
       </div>
 
       {hasError ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-danger/30 bg-white p-4 text-sm font-medium text-danger"
-        >
+        <p role="alert" className="box p-4 text-sm font-medium text-danger">
           O login não foi concluído. Tente de novo.
         </p>
       ) : null}

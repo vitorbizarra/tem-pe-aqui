@@ -46,7 +46,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
         </p>
         <Link
           href={`/entrar?next=${encodeURIComponent(`/pe/${plantId}`)}`}
-          className="flex min-h-12 items-center justify-center rounded-xl border border-leaf-700 px-5 font-semibold text-leaf-800 hover:bg-leaf-50"
+          className="btn btn-secondary min-h-12 px-5"
         >
           Entrar para confirmar ou avisar
         </Link>
@@ -80,7 +80,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
           onClick={() => send("confirmed")}
           disabled={busy}
           aria-busy={sending === "confirmed"}
-          className="min-h-12 rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800 disabled:opacity-70"
+          className="btn btn-primary min-h-12 px-5"
         >
           {sending === "confirmed" ? "Enviando…" : "Ainda está aqui"}
         </button>
@@ -93,7 +93,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming("not_found")}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink hover:bg-white"
+              className="btn btn-secondary min-h-11 px-4"
             >
               Não encontrei
             </button>
@@ -103,7 +103,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming("wrong_species")}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink hover:bg-white"
+              className="btn btn-secondary min-h-11 px-4"
             >
               A espécie está errada
             </button>
@@ -113,7 +113,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
         <div
           role="group"
           aria-label={confirming === "not_found" ? "Confirmar: não encontrei" : "Confirmar: espécie errada"}
-          className="flex flex-col gap-2 rounded-xl border border-ink/15 bg-white p-4"
+          className="box flex flex-col gap-2 p-4"
         >
           <p className="font-medium text-ink">
             {confirming === "not_found"
@@ -126,7 +126,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               onClick={() => send(confirming)}
               disabled={busy}
               aria-busy={busy}
-              className="min-h-11 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-70"
+              className="btn btn-danger min-h-11 px-4"
             >
               {busy ? "Enviando…" : "Sim, enviar aviso"}
             </button>
@@ -134,7 +134,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming(null)}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink"
+              className="btn btn-secondary min-h-11 px-4"
             >
               Cancelar
             </button>

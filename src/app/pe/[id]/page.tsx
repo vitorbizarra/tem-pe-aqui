@@ -57,7 +57,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
       </header>
 
       {plant.status === "removed" ? (
-        <p role="note" className="rounded-xl border border-ink/20 bg-white p-4 font-medium text-ink">
+        <p role="note" className="box p-4 font-medium text-ink">
           {plant.is_owner
             ? "Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página."
             : "Este pé foi removido. Ele não aparece mais no mapa nem na busca."}
@@ -65,7 +65,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
       ) : null}
 
       {plant.status === "under_review" ? (
-        <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
+        <p role="note" className="box p-4 font-medium text-danger">
           Este pé está oculto e em revisão: algumas pessoas avisaram que a espécie pode estar errada. Um
           administrador vai conferir.
         </p>
@@ -76,20 +76,14 @@ export default async function PlantPage({ params, searchParams }: Props) {
       ) : null}
 
       {justCreated && plant.is_owner ? (
-        <p
-          role="status"
-          className="rounded-xl border border-leaf-600 bg-leaf-50 p-4 font-medium text-leaf-900"
-        >
+        <p role="status" className="box bg-leaf-50 p-4 font-medium text-leaf-900">
           Pé cadastrado. Ele já aparece no mapa.
         </p>
       ) : null}
 
       {plant.is_owner && plant.status !== "removed" ? (
         <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/meus-pes/${plant.id}/editar`}
-            className="flex min-h-11 items-center rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
-          >
+          <Link href={`/meus-pes/${plant.id}/editar`} className="btn btn-secondary min-h-11 px-4">
             Editar este pé
           </Link>
           <Link
@@ -102,7 +96,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
       ) : null}
 
       {plant.status === "uncertain" ? (
-        <p role="note" className="rounded-xl border border-danger/30 bg-white p-4 font-medium text-danger">
+        <p role="note" className="box p-4 font-medium text-danger">
           Algumas pessoas avisaram que não encontraram este pé. Ele pode ter sido cortado ou removido.
         </p>
       ) : null}
@@ -128,7 +122,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
         </ul>
       ) : null}
 
-      <dl className="divide-y divide-ink/10 border-y border-ink/10">
+      <dl className="box divide-y-2 divide-ink px-4">
         <Detail term="Última confirmação">
           {formatLastConfirmed(plant.last_confirmed_at)}
           {plant.not_found_count > 0 ? (

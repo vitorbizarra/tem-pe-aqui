@@ -118,7 +118,7 @@ export function PlantRegistrationForm() {
             key={label}
             aria-current={index === step ? "step" : undefined}
             className={`border-t-4 pt-2 text-sm ${
-              index <= step ? "border-leaf-700 text-leaf-900" : "border-ink/15 text-ink-muted"
+              index <= step ? "border-ink text-ink" : "border-ink/20 text-ink-muted"
             } ${index === step ? "font-bold" : ""}`}
           >
             {STEP_SHORT[index]}
@@ -150,7 +150,7 @@ export function PlantRegistrationForm() {
             }
           />
           {species ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-leaf-700 bg-leaf-50 p-4">
+            <div className="box flex items-center justify-between gap-3 bg-sun p-4">
               <div className="flex flex-col">
                 <span className="text-sm text-ink-muted">Planta escolhida</span>
                 <span className="text-lg font-bold text-leaf-900">{species.main_common_name}</span>
@@ -202,7 +202,7 @@ export function PlantRegistrationForm() {
             type="button"
             onClick={() => goTo((step - 1) as Step)}
             disabled={submitting}
-            className="min-h-12 rounded-xl border border-ink/25 px-5 font-semibold text-ink hover:bg-white disabled:opacity-60"
+            className="btn btn-secondary min-h-12 px-5"
           >
             Voltar
           </button>
@@ -210,11 +210,7 @@ export function PlantRegistrationForm() {
           <span />
         )}
         {step < 2 ? (
-          <button
-            type="button"
-            onClick={next}
-            className="min-h-12 rounded-xl bg-leaf-700 px-6 font-semibold text-white hover:bg-leaf-800"
-          >
+          <button type="button" onClick={next} className="btn btn-primary min-h-12 px-6">
             Continuar
           </button>
         ) : (
@@ -223,7 +219,7 @@ export function PlantRegistrationForm() {
             onClick={submit}
             disabled={submitting}
             aria-busy={submitting}
-            className="min-h-12 rounded-xl bg-leaf-700 px-6 font-semibold text-white hover:bg-leaf-800 disabled:cursor-wait disabled:opacity-80"
+            className="btn btn-primary min-h-12 px-6"
           >
             {submitting ? "Enviando…" : "Cadastrar pé"}
           </button>
@@ -235,7 +231,7 @@ export function PlantRegistrationForm() {
 
 function Summary({ species, location }: { species: Species | null; location: LocationValue }) {
   return (
-    <section aria-label="Resumo do cadastro" className="rounded-xl border border-ink/15 bg-white p-4 text-sm">
+    <section aria-label="Resumo do cadastro" className="box p-4 text-sm">
       <dl className="grid gap-2 sm:grid-cols-3">
         <div>
           <dt className="text-ink-muted">Planta</dt>

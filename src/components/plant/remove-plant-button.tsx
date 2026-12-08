@@ -36,7 +36,7 @@ export function RemovePlantButton({ plantId, speciesName }: Props) {
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="min-h-11 rounded-xl px-4 font-semibold text-danger hover:bg-white"
+        className="btn btn-secondary min-h-11 px-4 text-danger"
       >
         Remover<span className="sr-only"> pé de {speciesName}</span>
       </button>
@@ -58,7 +58,7 @@ export function RemovePlantButton({ plantId, speciesName }: Props) {
           onClick={confirm}
           disabled={removing}
           aria-busy={removing}
-          className="min-h-11 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-70"
+          className="btn btn-danger min-h-11 px-4"
         >
           {removing ? "Removendo…" : "Sim, remover"}
         </button>
@@ -66,7 +66,7 @@ export function RemovePlantButton({ plantId, speciesName }: Props) {
           type="button"
           onClick={() => setConfirming(false)}
           disabled={removing}
-          className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink"
+          className="btn btn-secondary min-h-11 px-4"
         >
           Cancelar
         </button>

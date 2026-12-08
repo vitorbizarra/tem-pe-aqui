@@ -35,7 +35,7 @@ export default function LocationPicker({ initial, focus, onChange }: Props) {
         minZoom={3}
         maxZoom={19}
         scrollWheelZoom
-        className="h-[55dvh] min-h-72 w-full rounded-xl border border-ink/15"
+        className="h-[55dvh] min-h-72 w-full rounded-xl border-3 border-ink shadow-brutal"
         aria-label="Mapa para marcar onde fica o pé. Mova o mapa até o pino ficar em cima da planta."
       >
         <TileLayer
@@ -55,11 +55,11 @@ export default function LocationPicker({ initial, focus, onChange }: Props) {
         <svg viewBox="0 0 32 40" width="40" height="50" className="-translate-y-[25px] drop-shadow">
           <path
             d="M16 1C7.7 1 1 7.5 1 15.6 1 26.4 16 39 16 39s15-12.6 15-23.4C31 7.5 24.3 1 16 1z"
-            fill="#a4271b"
-            stroke="#fbfaf6"
-            strokeWidth="2"
+            fill="#ff7a6b"
+            stroke="#121212"
+            strokeWidth="2.5"
           />
-          <circle cx="16" cy="15.5" r="5" fill="#fbfaf6" />
+          <circle cx="16" cy="15.5" r="5" fill="#121212" />
         </svg>
       </div>
     </div>

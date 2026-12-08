@@ -37,7 +37,7 @@ export function DirectionsLinks({ lat, lng, label }: Props) {
             <a
               href={link.href}
               {...(link.app === "geo" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              className="flex min-h-11 items-center rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
+              className="btn btn-secondary min-h-11 px-4"
             >
               {link.label}
               {link.app === "geo" ? null : <span className="sr-only"> (abre em nova aba)</span>}

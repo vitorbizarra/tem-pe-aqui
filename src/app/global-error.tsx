@@ -14,11 +14,11 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="pt-BR">
       <body
-        style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#fbfaf6", color: "#1d2420" }}
+        style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#fff6e0", color: "#121212" }}
       >
         <title>Algo deu errado · Tem Pé Aqui</title>
         <main style={{ maxWidth: "40rem", margin: "0 auto", padding: "2.5rem 1rem" }}>
-          <h1 style={{ color: "#123519" }}>Algo deu errado</h1>
+          <h1>Algo deu errado</h1>
           <p role="alert">O site não carregou. Confira sua conexão e tente de novo.</p>
           <button
             type="button"
@@ -26,12 +26,13 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
             style={{
               minHeight: "3rem",
               padding: "0 1.25rem",
-              border: 0,
-              borderRadius: "0.75rem",
-              background: "#23642d",
-              color: "#fff",
+              border: "3px solid #121212",
+              borderRadius: "0.5rem",
+              boxShadow: "4px 4px 0 #121212",
+              background: "#6fdc8c",
+              color: "#121212",
               fontSize: "1rem",
-              fontWeight: 600,
+              fontWeight: 700,
             }}
           >
             Tentar de novo

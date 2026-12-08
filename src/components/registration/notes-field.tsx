@@ -37,7 +37,7 @@ export function NotesField({ value, onChange, approximate, disabled = false }: P
         rows={3}
         disabled={disabled}
         aria-describedby={`${hintId} ${counterId}`}
-        className="w-full rounded-xl border border-ink/25 bg-white px-4 py-3 text-base text-ink"
+        className="field px-4 py-3"
       />
       <p id={counterId} className="self-end text-sm text-ink-muted">
         {remaining === 1 ? "Resta 1 caractere" : `Restam ${remaining} caracteres`}

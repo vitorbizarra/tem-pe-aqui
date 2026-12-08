@@ -35,7 +35,7 @@ export default async function ReviewQueuePage() {
       {queue.length === 0 ? (
         <p className="text-ink-muted">Nenhum pé esperando revisão.</p>
       ) : (
-        <ul className="divide-y divide-ink/15">
+        <ul className="flex flex-col gap-5">
           {queue.map((item) => (
             <QueueItem key={item.id} item={item} supabaseUrl={supabaseUrl} />
           ))}
@@ -47,7 +47,7 @@ export default async function ReviewQueuePage() {
 
 function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: string }) {
   return (
-    <li className="flex flex-col gap-3 py-5 first:pt-0">
+    <li className="box flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">Cadastrado como {item.species_name}</h2>
         {item.scientific_name ? (
@@ -68,7 +68,7 @@ function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: 
           {item.photo_paths.map((path, index) => (
             <li
               key={path}
-              className="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg bg-leaf-50 sm:w-52"
+              className="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-52"
             >
               <a href={plantPhotoUrl(supabaseUrl, path)} target="_blank" rel="noopener noreferrer">
                 <Image

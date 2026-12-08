@@ -65,7 +65,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
             onClick={() => resolve("restore")}
             disabled={busy}
             aria-busy={busy}
-            className="min-h-11 rounded-xl bg-leaf-700 px-4 font-semibold text-white hover:bg-leaf-800 disabled:opacity-70"
+            className="btn btn-primary min-h-11 px-4"
           >
             {busy ? "Salvando…" : `É ${speciesName} mesmo`}
           </button>
@@ -73,7 +73,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
             type="button"
             onClick={() => setMode("change")}
             disabled={busy}
-            className="min-h-11 rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
+            className="btn btn-secondary min-h-11 px-4"
           >
             Trocar a espécie
           </button>
@@ -81,7 +81,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
             type="button"
             onClick={() => setMode("remove")}
             disabled={busy}
-            className="min-h-11 rounded-xl px-4 font-semibold text-danger hover:bg-white"
+            className="btn btn-secondary min-h-11 px-4 text-danger"
           >
             Remover o pé
           </button>
@@ -108,7 +108,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
               onClick={() => resolve("change_species")}
               disabled={busy || !newSpecies}
               aria-busy={busy}
-              className="min-h-11 rounded-xl bg-leaf-700 px-4 font-semibold text-white hover:bg-leaf-800 disabled:opacity-50"
+              className="btn btn-primary min-h-11 px-4"
             >
               {busy ? "Salvando…" : "Trocar e liberar"}
             </button>
@@ -134,7 +134,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
               onClick={() => resolve("remove")}
               disabled={busy}
               aria-busy={busy}
-              className="min-h-11 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-70"
+              className="btn btn-danger min-h-11 px-4"
             >
               {busy ? "Removendo…" : "Sim, remover"}
             </button>
@@ -154,12 +154,7 @@ export function PlantReviewActions({ plantId, speciesName, refreshAfter = false 
 
 function CancelButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink"
-    >
+    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-secondary min-h-11 px-4">
       Cancelar
     </button>
   );

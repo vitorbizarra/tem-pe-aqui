@@ -51,7 +51,7 @@ export function SpeciesReviewActions({ speciesId, name }: Props) {
               onClick={() => review("reject")}
               disabled={busy}
               aria-busy={busy}
-              className="min-h-11 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-70"
+              className="btn btn-danger min-h-11 px-4"
             >
               {busy ? "Recusando…" : "Sim, recusar"}
             </button>
@@ -59,7 +59,7 @@ export function SpeciesReviewActions({ speciesId, name }: Props) {
               type="button"
               onClick={() => setConfirmingReject(false)}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink"
+              className="btn btn-secondary min-h-11 px-4"
             >
               Cancelar
             </button>
@@ -72,7 +72,7 @@ export function SpeciesReviewActions({ speciesId, name }: Props) {
             onClick={() => review("approve")}
             disabled={busy}
             aria-busy={busy}
-            className="min-h-11 rounded-xl bg-leaf-700 px-4 font-semibold text-white hover:bg-leaf-800 disabled:opacity-70"
+            className="btn btn-primary min-h-11 px-4"
           >
             {busy ? "Aprovando…" : "Aprovar"}
           </button>
@@ -80,7 +80,7 @@ export function SpeciesReviewActions({ speciesId, name }: Props) {
             type="button"
             onClick={() => setConfirmingReject(true)}
             disabled={busy}
-            className="min-h-11 rounded-xl px-4 font-semibold text-danger hover:bg-white"
+            className="btn btn-secondary min-h-11 px-4 text-danger"
           >
             Recusar
           </button>

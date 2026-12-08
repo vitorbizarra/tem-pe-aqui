@@ -19,7 +19,7 @@ export const LocationPicker = dynamic(() => import("./location-picker"), {
   loading: () => (
     <div
       role="status"
-      className="flex h-[55dvh] min-h-72 w-full items-center justify-center rounded-xl border border-ink/15 bg-leaf-50 text-ink-muted"
+      className="flex h-[55dvh] min-h-72 w-full items-center justify-center rounded-xl border-3 border-ink bg-leaf-50 text-ink-muted"
     >
       Carregando mapa…
     </div>

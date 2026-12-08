@@ -158,9 +158,9 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
                   radius={APPROXIMATE_RADIUS_M}
                   interactive={false}
                   pathOptions={{
-                    color: uncertain ? "#7d8a80" : "#23642d",
-                    fillColor: uncertain ? "#7d8a80" : "#2f7d3a",
-                    fillOpacity: uncertain ? 0.08 : 0.15,
+                    color: "#121212",
+                    fillColor: uncertain ? "#9e9e9e" : "#6fdc8c",
+                    fillOpacity: uncertain ? 0.15 : 0.25,
                     weight: 2,
                     dashArray: "6 6",
                   }}
@@ -185,10 +185,10 @@ function MapNotice({ state }: { state: LoadState }) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 bottom-10 z-1000 flex justify-center px-2 lg:top-3 lg:bottom-auto"
+      className="pointer-events-none absolute inset-x-0 top-18 z-1000 flex justify-center px-2 lg:top-3"
     >
       {message ? (
-        <span className="rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow">
+        <span className="rounded-full border-2 border-ink bg-sun px-4 py-2 text-sm font-bold text-ink shadow-brutal-sm">
           {message}
         </span>
       ) : null}

@@ -11,20 +11,12 @@ const LINKS: { section: Section; href: string; label: string }[] = [
 export function AdminNav({ current }: { current: Section }) {
   return (
     <nav aria-label="Administração">
-      <ul className="-mx-4 flex overflow-x-auto border-b border-ink/15 px-4">
+      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-2">
         {LINKS.map((link) => {
           const active = link.section === current;
           return (
             <li key={link.section}>
-              <Link
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`-mb-px flex min-h-11 items-center border-b-3 px-3 text-sm font-semibold whitespace-nowrap ${
-                  active
-                    ? "border-leaf-700 text-leaf-900"
-                    : "border-transparent text-ink-muted hover:text-ink"
-                }`}
-              >
+              <Link href={link.href} aria-current={active ? "page" : undefined} className="chip">
                 {link.label}
               </Link>
             </li>

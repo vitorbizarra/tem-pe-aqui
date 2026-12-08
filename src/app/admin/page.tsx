@@ -20,7 +20,7 @@ export default async function AdminPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:py-8">
       <h1 className="text-2xl font-bold text-leaf-900 sm:text-3xl">Administração</h1>
       <AdminNav current="inicio" />
-      <ul className="divide-y divide-ink/10 border-b border-ink/10">
+      <ul className="flex flex-col gap-3">
         <SummaryRow
           href="/admin/revisao"
           label="Pés em revisão"
@@ -41,12 +41,12 @@ export default async function AdminPage() {
 function SummaryRow(props: { href: string; label: string; count: number; hint: string }) {
   return (
     <li>
-      <Link href={props.href} className="flex items-center justify-between gap-4 py-3 hover:bg-leaf-50">
+      <Link href={props.href} className="box flex items-center justify-between gap-4 px-4 py-3 hover:bg-sun">
         <span className="flex flex-col">
           <span className="font-semibold text-leaf-900 underline">{props.label}</span>
           <span className="text-sm text-ink-muted">{props.hint}</span>
         </span>
-        <span className="text-lg font-bold text-ink tabular-nums">
+        <span className="text-2xl font-bold text-ink tabular-nums">
           {props.count}
           <span className="sr-only">{props.count === 1 ? " item esperando" : " itens esperando"}</span>
         </span>

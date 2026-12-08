@@ -16,11 +16,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
         Não foi possível carregar esta página. Confira sua conexão e tente de novo.
       </p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => retry()}
-          className="min-h-12 rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800"
-        >
+        <button type="button" onClick={() => retry()} className="btn btn-primary min-h-12 px-5">
           Tentar de novo
         </button>
         <Link

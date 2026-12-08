@@ -1,22 +1,38 @@
 @import "tailwindcss";
 
 /*
- * Palette: leaf greens on a warm off-white. Text colors meet WCAG AA
- * (4.5:1) against both background tokens.
+ * Neo-brutalist theme: cream paper, black ink, thick black borders, hard
+ * offset shadows and flat saturated fills. Every fill that carries text is
+ * paired with black text (contrast 7:1 or more); green text is kept dark for
+ * links on cream.
  */
 @theme {
-  --color-leaf-50: #f1f8f1;
-  --color-leaf-100: #dcefdc;
-  --color-leaf-600: #2f7d3a;
-  --color-leaf-700: #23642d;
-  --color-leaf-800: #1b4d23;
-  --color-leaf-900: #123519;
-  --color-paper: #fbfaf6;
-  --color-ink: #1d2420;
-  --color-ink-muted: #4a554e;
-  --color-danger: #a4271b;
+  --color-ink: #121212;
+  --color-ink-muted: #3f3f3f;
+  --color-paper: #fff6e0;
+  --color-white: #ffffff;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Fills (always with black text). */
+  --color-lime: #6fdc8c;
+  --color-sun: #ffd23f;
+  --color-coral: #ff7a6b;
+
+  /* Greens kept for links, focus and small accents. leaf-900 is the heading color. */
+  --color-leaf-50: #e6f8ea;
+  --color-leaf-100: #c9f0d3;
+  --color-leaf-600: #2f7d3a;
+  --color-leaf-700: #1f5f2b;
+  --color-leaf-800: #184d22;
+  --color-leaf-900: #121212;
+  --color-danger: #a8231a;
+
+  --shadow-brutal-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-brutal: 4px 4px 0 0 var(--color-ink);
+  --shadow-brutal-lg: 6px 6px 0 0 var(--color-ink);
+}
+
+@theme inline {
+  --font-sans: var(--font-display), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 @layer base {
@@ -25,9 +41,19 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Visible keyboard focus everywhere. */
+  h1,
+  h2,
+  h3 {
+    @apply font-bold tracking-tight text-ink;
+  }
+
+  a {
+    @apply decoration-2 underline-offset-2;
+  }
+
+  /* Visible keyboard focus everywhere: thick ink outline. */
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-leaf-700;
+    @apply outline-3 outline-offset-2 outline-ink;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -41,21 +67,121 @@
   }
 }
 
-/* Map: plant clusters in the site palette (overrides leaflet.markercluster defaults).
-   Prefixed with .leaflet-container to win over the plugin CSS loaded later. */
+@layer components {
+  /* Buttons and button-like links. Utilities (min-h, px, w-full…) still override. */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-3 border-ink px-5 text-center font-bold text-ink shadow-brutal transition-[translate,box-shadow] duration-75;
+  }
+  .btn:hover:not(:disabled) {
+    @apply -translate-x-px -translate-y-px shadow-[5px_5px_0_0_var(--color-ink)];
+  }
+  .btn:active:not(:disabled) {
+    @apply translate-x-1 translate-y-1 shadow-none;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .btn[aria-busy="true"] {
+    @apply cursor-wait opacity-80;
+  }
+  .btn-primary {
+    @apply bg-lime;
+  }
+  .btn-secondary {
+    @apply bg-white;
+  }
+  .btn-accent {
+    @apply bg-sun;
+  }
+  .btn-danger {
+    @apply bg-coral;
+  }
+
+  /* Boxes: notices, panels, list items. */
+  .box {
+    @apply rounded-xl border-3 border-ink bg-white shadow-brutal;
+  }
+
+  /* Text inputs. */
+  .field {
+    @apply w-full rounded-lg border-3 border-ink bg-white px-4 text-base text-ink placeholder:text-ink-muted;
+  }
+  .field:focus-visible {
+    @apply shadow-brutal outline-none;
+  }
+
+  /* Filter chips and small toggles. */
+  .chip {
+    @apply flex min-h-11 items-center gap-2 rounded-full border-2 border-ink bg-white px-4 text-sm font-bold whitespace-nowrap text-ink;
+  }
+  .chip:hover {
+    @apply bg-leaf-50;
+  }
+  .chip[aria-current="true"],
+  .chip[aria-current="page"],
+  .chip:has(:checked) {
+    @apply bg-sun shadow-brutal-sm;
+  }
+  .chip:has(:focus-visible) {
+    @apply outline-3 outline-offset-2 outline-ink;
+  }
+
+  /* Small labels such as "Incerto" or "Aproximada". */
+  .badge {
+    @apply inline-flex items-center rounded-md border-2 border-ink px-2 py-0.5 text-xs font-bold tracking-wide text-ink uppercase;
+  }
+}
+
+/* --- Map (Leaflet) in the same style. Prefixed with .leaflet-container to win over the plugin CSS. --- */
+.leaflet-container {
+  font-family: inherit;
+}
 .leaflet-container .marker-cluster-small,
 .leaflet-container .marker-cluster-medium,
 .leaflet-container .marker-cluster-large {
-  background-color: rgb(35 100 45 / 0.3);
+  background-color: transparent;
 }
 .leaflet-container .marker-cluster-small div,
 .leaflet-container .marker-cluster-medium div,
 .leaflet-container .marker-cluster-large div {
-  background-color: #23642d;
-  color: #fbfaf6;
+  background-color: var(--color-lime);
+  border: 3px solid var(--color-ink);
+  box-shadow: var(--shadow-brutal-sm);
+  color: var(--color-ink);
   font-weight: 700;
 }
 .leaflet-container .plant-pin {
   background: none;
   border: none;
+}
+.leaflet-container .leaflet-bar {
+  border: 3px solid var(--color-ink);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-brutal);
+}
+.leaflet-container .leaflet-bar a {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+/* Phones zoom with two fingers; the +/- buttons would only crowd the map. */
+@media (width < 64rem) {
+  .leaflet-container .leaflet-control-zoom {
+    display: none;
+  }
+}
+.leaflet-container .leaflet-bar a:first-child {
+  border-bottom: 2px solid var(--color-ink);
+}
+.leaflet-container .leaflet-popup-content-wrapper {
+  border: 3px solid var(--color-ink);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-brutal);
+}
+.leaflet-container .leaflet-popup-tip {
+  border: 3px solid var(--color-ink);
+  box-shadow: none;
+}
+.leaflet-container .leaflet-control-attribution {
+  border-top-left-radius: 0.375rem;
+  background: rgb(255 255 255 / 0.9);
 }

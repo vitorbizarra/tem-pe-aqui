@@ -50,7 +50,7 @@ export default async function SpeciesSuggestionsPage() {
       {pending.length === 0 ? (
         <p className="text-ink-muted">Nenhuma sugestão esperando aprovação.</p>
       ) : (
-        <ul className="divide-y divide-ink/15">
+        <ul className="flex flex-col gap-5">
           {items.map(({ species, similar }) => (
             <SuggestionItem key={species.id} species={species} similar={similar} tagLabel={tagLabel} />
           ))}
@@ -70,7 +70,7 @@ function SuggestionItem({
   tagLabel: Map<string, string>;
 }) {
   return (
-    <li className="flex flex-col gap-3 py-5 first:pt-0">
+    <li className="box flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">{species.main_common_name}</h2>
         {species.scientific_name ? <p className="text-ink-muted italic">{species.scientific_name}</p> : null}
@@ -93,7 +93,7 @@ function SuggestionItem({
       </dl>
 
       {similar.length > 0 ? (
-        <div role="note" className="rounded-lg border border-danger/30 p-3 text-sm text-ink">
+        <div role="note" className="rounded-lg border-2 border-ink bg-sun p-3 text-sm text-ink">
           <p className="font-semibold">Já existe espécie parecida. Confira se não é a mesma:</p>
           <ul className="mt-1 list-disc pl-5">
             {similar.map((match) => (

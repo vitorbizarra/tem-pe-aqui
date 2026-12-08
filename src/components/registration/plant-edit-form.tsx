@@ -88,10 +88,7 @@ export function PlantEditForm(props: Props) {
       ) : null}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
-        <Link
-          href="/meus-pes"
-          className="flex min-h-12 items-center justify-center rounded-xl border border-ink/25 px-5 font-semibold text-ink hover:bg-white"
-        >
+        <Link href="/meus-pes" className="btn btn-secondary min-h-12 px-5">
           Cancelar
         </Link>
         <button
@@ -99,7 +96,7 @@ export function PlantEditForm(props: Props) {
           onClick={save}
           disabled={saving}
           aria-busy={saving}
-          className="min-h-12 rounded-xl bg-leaf-700 px-6 font-semibold text-white hover:bg-leaf-800 disabled:cursor-wait disabled:opacity-80"
+          className="btn btn-primary min-h-12 px-6"
         >
           {saving ? "Salvando…" : `Salvar pé de ${props.speciesName}`}
         </button>
