@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { AdminNav } from "@/components/admin/admin-nav";
+import { PhotoGallery } from "@/components/photos/photo-gallery";
 import { PlantReviewActions } from "@/components/admin/plant-review-actions";
 import { fetchReviewQueue, type ReviewQueueItem } from "@/lib/admin/moderation";
 import { requireAdmin } from "@/lib/auth/session";
@@ -65,25 +65,15 @@ function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: 
       </div>
 
       {item.photo_paths.length > 0 ? (
-        <ul aria-label="Fotos" className="scroll-slim flex gap-2 overflow-x-auto pb-2">
-          {item.photo_paths.map((path, index) => (
-            <li
-              key={path}
-              className="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-52"
-            >
-              <a href={plantPhotoUrl(supabaseUrl, path)} target="_blank" rel="noopener noreferrer">
-                <Image
-                  src={plantPhotoUrl(supabaseUrl, path)}
-                  alt={`Foto ${index + 1} (abre em tamanho grande em nova aba)`}
-                  fill
-                  unoptimized
-                  sizes="13rem"
-                  className="object-cover"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <PhotoGallery
+          photos={item.photo_paths.map((path, index) => ({
+            src: plantPhotoUrl(supabaseUrl, path),
+            alt: `foto ${index + 1} do pé cadastrado como ${item.species_name}`,
+          }))}
+          listClassName="scroll-slim flex gap-2 overflow-x-auto pb-2"
+          itemClassName="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-52"
+          sizes="13rem"
+        />
       ) : null}
 
       <Link href={plantHref(item.id)} className="self-start text-sm font-semibold text-leaf-700 underline">

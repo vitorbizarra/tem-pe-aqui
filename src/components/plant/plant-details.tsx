@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { PhotoGallery } from "@/components/photos/photo-gallery";
 import { PlantReviewActions } from "@/components/admin/plant-review-actions";
 import { DirectionsLinks } from "@/components/plant/directions-links";
 import { PlantReportActions } from "@/components/plant/plant-report-actions";
@@ -86,23 +86,15 @@ export function PlantDetails({ plant, user, sentRecently, justCreated, headingId
       ) : null}
 
       {plant.photo_paths.length > 0 ? (
-        <ul aria-label="Fotos" className="scroll-slim -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
-          {plant.photo_paths.map((path, index) => (
-            <li
-              key={path}
-              className="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-xl border-3 border-ink bg-leaf-50"
-            >
-              <Image
-                src={plantPhotoUrl(supabaseUrl, path)}
-                alt={`Foto ${index + 1} do pé de ${plant.species_name}`}
-                fill
-                unoptimized
-                sizes="(min-width: 1024px) 18rem, 80vw"
-                className="object-cover"
-              />
-            </li>
-          ))}
-        </ul>
+        <PhotoGallery
+          photos={plant.photo_paths.map((path, index) => ({
+            src: plantPhotoUrl(supabaseUrl, path),
+            alt: `foto ${index + 1} do pé de ${plant.species_name}`,
+          }))}
+          listClassName="scroll-slim -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2"
+          itemClassName="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-xl border-3 border-ink bg-leaf-50"
+          sizes="(min-width: 1024px) 18rem, 80vw"
+        />
       ) : null}
 
       <dl className="box divide-y-2 divide-ink px-4">
