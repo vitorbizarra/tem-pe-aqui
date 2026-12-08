@@ -18,6 +18,9 @@ export function plantErrorMessage(error: unknown): string {
   if (code && USER_FACING_CODES.has(code) && message && !message.startsWith("new row violates")) {
     return message;
   }
+  // Our own duplicate checks raise 23505 in Portuguese; Postgres' own unique
+  // violations ("duplicate key value…") stay generic.
+  if (code === "23505" && message && !message.startsWith("duplicate key")) return message;
   return GENERIC;
 }
 
