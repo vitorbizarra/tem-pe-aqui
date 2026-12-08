@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDistance, formatLastConfirmed } from "./format";
+import { formatDate, formatDistance, formatLastConfirmed } from "./format";
 
 describe("formatDistance", () => {
   it.each([
@@ -42,5 +42,16 @@ describe("formatLastConfirmed", () => {
 
   it("returns empty for invalid dates", () => {
     expect(formatLastConfirmed("not a date", now)).toBe("");
+  });
+});
+
+describe("formatDate", () => {
+  it("uses Brasília time", () => {
+    // 01:30 UTC on the 8th is still the 7th in Brasília.
+    expect(formatDate("2026-12-08T01:30:00Z")).toBe("7 de dez. de 2026");
+  });
+
+  it("returns empty for an invalid date", () => {
+    expect(formatDate("not a date")).toBe("");
   });
 });

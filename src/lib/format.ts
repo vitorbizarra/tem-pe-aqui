@@ -28,3 +28,16 @@ export function formatLastConfirmed(confirmedAt: string | Date, now: Date = new 
   if (months < 12) return `Confirmado há ${months} meses`;
   return "Confirmado há mais de um ano";
 }
+
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "America/Sao_Paulo",
+});
+
+/** "7 de dez. de 2026", in Brasília time (the server runs in UTC). */
+export function formatDate(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
+}
