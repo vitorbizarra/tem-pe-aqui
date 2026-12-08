@@ -72,7 +72,7 @@ export function SearchForm({ tags, filters, speciesName, autoApply = false, onAp
             <button
               type="button"
               onClick={() => change({ species: null, tag })}
-              className="chip self-start bg-sun shadow-brutal-sm"
+              className="chip self-start bg-mint shadow-brutal-sm"
             >
               {species.name}
               <span aria-hidden="true">×</span>

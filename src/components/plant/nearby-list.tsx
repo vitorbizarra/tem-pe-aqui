@@ -37,7 +37,7 @@ export function NearbyList({ plants, radiusKm, speciesName, hrefFor, onPick }: P
             href={hrefFor(plant.id)}
             scroll={false}
             onClick={() => onPick?.(plant.id)}
-            className="box flex flex-col gap-1 px-4 py-3 transition-[translate,box-shadow] duration-75 hover:-translate-y-px hover:bg-sun active:translate-x-1 active:translate-y-1 active:shadow-none"
+            className="box flex flex-col gap-1 px-4 py-3 transition-[translate,box-shadow] duration-75 hover:-translate-y-px hover:bg-mint active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             <span className="flex items-baseline justify-between gap-3">
               <span className="text-lg font-bold text-ink">{plant.species_name}</span>

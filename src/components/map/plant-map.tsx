@@ -185,7 +185,7 @@ function PlantsLayer({
                   interactive={false}
                   pathOptions={{
                     color: "#121212",
-                    fillColor: uncertain ? "#9e9e9e" : "#6fdc8c",
+                    fillColor: uncertain ? "#9e9e9e" : "#4fcf72",
                     fillOpacity: uncertain ? 0.15 : 0.25,
                     weight: 2,
                     dashArray: "6 6",
@@ -214,7 +214,7 @@ function MapNotice({ state }: { state: LoadState }) {
       className="pointer-events-none absolute inset-x-0 top-18 z-1000 flex justify-center px-2 lg:top-3"
     >
       {message ? (
-        <span className="rounded-full border-2 border-ink bg-sun px-4 py-2 text-sm font-bold text-ink shadow-brutal-sm">
+        <span className="rounded-full border-2 border-ink bg-mint px-4 py-2 text-sm font-bold text-ink shadow-brutal-sm">
           {message}
         </span>
       ) : null}

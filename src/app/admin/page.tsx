@@ -41,7 +41,7 @@ export default async function AdminPage() {
 function SummaryRow(props: { href: string; label: string; count: number; hint: string }) {
   return (
     <li>
-      <Link href={props.href} className="box flex items-center justify-between gap-4 px-4 py-3 hover:bg-sun">
+      <Link href={props.href} className="box flex items-center justify-between gap-4 px-4 py-3 hover:bg-mint">
         <span className="flex flex-col">
           <span className="font-semibold text-leaf-900 underline">{props.label}</span>
           <span className="text-sm text-ink-muted">{props.hint}</span>

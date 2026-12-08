@@ -151,7 +151,7 @@ export function PlantRegistrationForm() {
             }
           />
           {species ? (
-            <div className="box flex items-center justify-between gap-3 bg-sun p-4">
+            <div className="box flex items-center justify-between gap-3 bg-mint p-4">
               <div className="flex flex-col">
                 <span className="text-sm text-ink-muted">Planta escolhida</span>
                 <span className="text-lg font-bold text-leaf-900">{species.main_common_name}</span>

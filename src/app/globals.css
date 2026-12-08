@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 /*
- * Neo-brutalist theme: cream paper, black ink, thick black borders, hard
- * offset shadows and flat saturated fills. Every fill that carries text is
+ * Neo-brutalist theme: green-tinted paper, black ink, thick black borders,
+ * hard offset shadows and flat green fills. Every fill that carries text is
  * paired with black text (contrast 7:1 or more); green text is kept dark for
  * links on cream.
  */
 @theme {
   --color-ink: #121212;
   --color-ink-muted: #3f3f3f;
-  --color-paper: #fff6e0;
+  --color-paper: #f1f7ec;
   --color-white: #ffffff;
 
-  /* Fills (always with black text). */
-  --color-lime: #6fdc8c;
-  --color-sun: #ffd23f;
+  /* Fills (always with black text). Green leads; coral only for removing and warnings. */
+  --color-lime: #4fcf72;
+  --color-mint: #bdeccb;
   --color-coral: #ff7a6b;
+  --color-blush: #ffd6cf;
 
   /* Greens kept for links, focus and small accents. leaf-900 is the heading color. */
   --color-leaf-50: #e6f8ea;
@@ -91,7 +92,7 @@
     @apply bg-white;
   }
   .btn-accent {
-    @apply bg-sun;
+    @apply bg-mint;
   }
   .btn-danger {
     @apply bg-coral;
@@ -120,7 +121,7 @@
   .chip[aria-current="true"],
   .chip[aria-current="page"],
   .chip:has(:checked) {
-    @apply bg-sun shadow-brutal-sm;
+    @apply bg-mint shadow-brutal-sm;
   }
   .chip:has(:focus-visible) {
     @apply outline-3 outline-offset-2 outline-ink;

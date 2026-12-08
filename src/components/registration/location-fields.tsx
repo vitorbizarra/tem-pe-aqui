@@ -153,7 +153,7 @@ function PrecisionOption(props: {
 }) {
   const id = useId();
   return (
-    <div className="box flex items-start gap-3 p-3 has-checked:bg-sun">
+    <div className="box flex items-start gap-3 p-3 has-checked:bg-mint">
       <input
         id={id}
         type="radio"

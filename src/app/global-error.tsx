@@ -14,7 +14,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="pt-BR">
       <body
-        style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#fff6e0", color: "#121212" }}
+        style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#f1f7ec", color: "#121212" }}
       >
         <title>Algo deu errado · Tem Pé Aqui</title>
         <main style={{ maxWidth: "40rem", margin: "0 auto", padding: "2.5rem 1rem" }}>
@@ -29,7 +29,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
               border: "3px solid #121212",
               borderRadius: "0.5rem",
               boxShadow: "4px 4px 0 #121212",
-              background: "#6fdc8c",
+              background: "#4fcf72",
               color: "#121212",
               fontSize: "1rem",
               fontWeight: 700,

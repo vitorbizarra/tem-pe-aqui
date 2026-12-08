@@ -30,18 +30,18 @@ export async function SiteHeader() {
               {user.isAdmin ? (
                 <Link
                   href="/admin"
-                  className="flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-ink underline hover:bg-sun max-sm:hidden"
+                  className="flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-ink underline hover:bg-mint max-sm:hidden"
                 >
                   Admin
                 </Link>
               ) : null}
               <Link
                 href="/meus-pes"
-                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-ink hover:bg-sun"
+                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-ink hover:bg-mint"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-9 items-center justify-center rounded-full border-2 border-ink bg-sun font-bold text-ink"
+                  className="flex size-9 items-center justify-center rounded-full border-2 border-ink bg-mint font-bold text-ink"
                 >
                   {initialOf(user.firstName)}
                 </span>
@@ -54,7 +54,7 @@ export async function SiteHeader() {
               <form action={signOut} className="max-sm:hidden">
                 <button
                   type="submit"
-                  className="min-h-11 rounded-lg px-3 text-sm font-bold text-ink underline hover:bg-sun"
+                  className="min-h-11 rounded-lg px-3 text-sm font-bold text-ink underline hover:bg-mint"
                 >
                   Sair
                 </button>
@@ -63,7 +63,7 @@ export async function SiteHeader() {
           ) : (
             <Link
               href="/entrar"
-              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-ink underline hover:bg-sun"
+              className="flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-ink underline hover:bg-mint"
             >
               Entrar
             </Link>

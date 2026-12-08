@@ -114,7 +114,7 @@ export function PhotoPicker({ photos, onChange, disabled = false }: Props) {
           />
           <label
             htmlFor={inputId}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-3 border-dashed border-ink bg-white px-5 font-bold text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:bg-sun"
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-3 border-dashed border-ink bg-white px-5 font-bold text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:bg-mint"
           >
             <CameraIcon />
             {photos.length === 0 ? "Tirar ou escolher foto" : "Adicionar outra foto"}

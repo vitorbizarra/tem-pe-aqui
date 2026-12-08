@@ -93,7 +93,7 @@ function SuggestionItem({
       </dl>
 
       {similar.length > 0 ? (
-        <div role="note" className="rounded-lg border-2 border-ink bg-sun p-3 text-sm text-ink">
+        <div role="note" className="rounded-lg border-2 border-ink bg-blush p-3 text-sm text-ink">
           <p className="font-semibold">Já existe espécie parecida. Confira se não é a mesma:</p>
           <ul className="mt-1 list-disc pl-5">
             {similar.map((match) => (

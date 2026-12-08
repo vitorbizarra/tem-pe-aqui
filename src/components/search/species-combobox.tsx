@@ -168,7 +168,7 @@ export function SpeciesCombobox({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(match)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className="flex min-h-12 cursor-pointer flex-col justify-center px-4 py-2 aria-selected:bg-sun"
+                className="flex min-h-12 cursor-pointer flex-col justify-center px-4 py-2 aria-selected:bg-mint"
               >
                 <span className="font-semibold text-ink">{match.main_common_name}</span>
                 <span className="text-sm text-ink-muted">
