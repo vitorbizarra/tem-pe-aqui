@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 
+import { PlantReviewActions } from "@/components/admin/plant-review-actions";
 import { PlantReportActions } from "@/components/plant/plant-report-actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { availableReports, fetchRecentReportKinds } from "@/lib/community/reports";
@@ -68,6 +69,10 @@ export default async function PlantPage({ params, searchParams }: Props) {
           Este pé está oculto e em revisão: algumas pessoas avisaram que a espécie pode estar errada. Um
           administrador vai conferir.
         </p>
+      ) : null}
+
+      {plant.status === "under_review" && user?.isAdmin ? (
+        <PlantReviewActions plantId={plant.id} speciesName={plant.species_name} refreshAfter />
       ) : null}
 
       {justCreated && plant.is_owner ? (
