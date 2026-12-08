@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SpeciesEdit } from "@/components/admin/species-edit";
 import { SpeciesReviewActions } from "@/components/admin/species-review-actions";
+import type { Tag } from "@/components/search/search-form";
 import { fetchPendingSpecies, type PendingSpecies } from "@/lib/admin/moderation";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
@@ -52,7 +54,13 @@ export default async function SpeciesSuggestionsPage() {
       ) : (
         <ul className="flex flex-col gap-5">
           {items.map(({ species, similar }) => (
-            <SuggestionItem key={species.id} species={species} similar={similar} tagLabel={tagLabel} />
+            <SuggestionItem
+              key={species.id}
+              species={species}
+              similar={similar}
+              tagLabel={tagLabel}
+              tags={tags.data ?? []}
+            />
           ))}
         </ul>
       )}
@@ -64,10 +72,12 @@ function SuggestionItem({
   species,
   similar,
   tagLabel,
+  tags,
 }: {
   species: PendingSpecies;
   similar: SpeciesMatch[];
   tagLabel: Map<string, string>;
+  tags: Tag[];
 }) {
   return (
     <li className="box flex flex-col gap-3 p-4">
@@ -112,6 +122,17 @@ function SuggestionItem({
         </div>
       ) : null}
 
+      <SpeciesEdit
+        speciesId={species.id}
+        tags={tags}
+        current={{
+          mainCommonName: species.main_common_name,
+          scientificName: species.scientific_name,
+          otherNames: species.other_names,
+          tagSlugs: species.tag_slugs,
+          description: species.description,
+        }}
+      />
       <SpeciesReviewActions speciesId={species.id} name={species.main_common_name} />
     </li>
   );
