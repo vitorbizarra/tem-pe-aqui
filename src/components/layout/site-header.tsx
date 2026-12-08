@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { signOut } from "@/app/auth/actions";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { initialOf } from "@/lib/auth/display-name";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -37,7 +38,7 @@ export async function SiteHeader() {
               ) : null}
               <Link
                 href="/meus-pes"
-                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-ink hover:bg-mint"
+                className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-ink hover:bg-mint max-sm:hidden"
               >
                 <span
                   aria-hidden="true"
@@ -45,12 +46,8 @@ export async function SiteHeader() {
                 >
                   {initialOf(user.firstName)}
                 </span>
-                <span className="sr-only">Meus pés ({user.firstName})</span>
-                <span aria-hidden="true" className="max-sm:hidden">
-                  Meus pés
-                </span>
+                Meus pés
               </Link>
-              {/* On phones "Sair" lives in Meus pés, so the header fits at 360px. */}
               <form action={signOut} className="max-sm:hidden">
                 <button
                   type="submit"
@@ -59,6 +56,13 @@ export async function SiteHeader() {
                   Sair
                 </button>
               </form>
+              <div className="sm:hidden">
+                <AccountMenu
+                  firstName={user.firstName}
+                  initial={initialOf(user.firstName)}
+                  isAdmin={user.isAdmin}
+                />
+              </div>
             </>
           ) : (
             <Link

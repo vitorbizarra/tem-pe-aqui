@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { signOut } from "@/app/auth/actions";
 import { RemovePlantButton } from "@/components/plant/remove-plant-button";
 import { requireUser } from "@/lib/auth/session";
 import { getPublicEnv } from "@/lib/env";
@@ -28,7 +27,7 @@ const STATUS_LABEL: Record<string, { text: string; className: string } | undefin
 };
 
 export default async function MyPlantsPage() {
-  const user = await requireUser("/meus-pes");
+  await requireUser("/meus-pes");
   const plants = await fetchMyPlants(await createClient());
   const { supabaseUrl } = getPublicEnv();
 
@@ -48,20 +47,6 @@ export default async function MyPlantsPage() {
         <Link href="/cadastrar" className="btn btn-primary min-h-12 px-5">
           Cadastrar um pé
         </Link>
-      </div>
-
-      {/* On phones the header has no room for these. */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 sm:hidden">
-        {user.isAdmin ? (
-          <Link href="/admin" className="flex min-h-11 items-center font-bold text-ink underline">
-            Ir para a administração
-          </Link>
-        ) : null}
-        <form action={signOut}>
-          <button type="submit" className="min-h-11 font-bold text-ink underline">
-            Sair da conta
-          </button>
-        </form>
       </div>
 
       {plants.length > 0 ? (
