@@ -3,6 +3,7 @@ import { Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { SiteHeader } from "@/components/layout/site-header";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
@@ -10,12 +11,27 @@ import "./globals.css";
 const display = Space_Grotesk({ subsets: ["latin"], display: "swap", variable: "--font-display" });
 
 export const metadata: Metadata = {
+  metadataBase: SITE_URL,
   title: {
-    default: "Tem Pé Aqui",
-    template: "%s · Tem Pé Aqui",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description: "Encontre o pé de planta mais perto de você e cadastre os que você conhece.",
-  applicationName: "Tem Pé Aqui",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // The banner comes from app/opengraph-image.jpg.
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {
