@@ -30,6 +30,14 @@ export async function SiteHeader() {
           </Link>
           {user ? (
             <>
+              {user.isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-leaf-700 hover:bg-leaf-50"
+                >
+                  Admin
+                </Link>
+              ) : null}
               <Link
                 href="/meus-pes"
                 className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink hover:bg-leaf-50"
