@@ -46,24 +46,19 @@ export default async function HomePage({ searchParams }: Props) {
   const finalFilters = tagIsKnown ? effectiveFilters : { ...effectiveFilters, tag: null };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:py-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-balance text-leaf-900 sm:text-3xl">
-          Encontre o pé de planta mais perto de você
-        </h1>
-        <p className="max-w-prose text-ink-muted">
-          Arruda, boldo, aroeira, ora-pro-nóbis, pitanga… Veja onde tem um pé perto de você e cadastre os que
-          você conhece. É aberto e gratuito.
-        </p>
-      </div>
-
-      <div className="flex max-w-xl flex-col gap-3">
-        <SpeciesSearch filters={finalFilters} selectedSpeciesName={speciesName} />
-      </div>
-      <TagFilter tags={tags} filters={finalFilters} />
-
-      <PlantExplorer filters={finalFilters} speciesName={speciesName} />
-    </div>
+    <>
+      <h1 className="sr-only">Encontre o pé de planta mais perto de você</h1>
+      <PlantExplorer
+        filters={finalFilters}
+        speciesName={speciesName}
+        search={
+          <>
+            <SpeciesSearch filters={finalFilters} selectedSpeciesName={speciesName} />
+            <TagFilter tags={tags} filters={finalFilters} />
+          </>
+        }
+      />
+    </>
   );
 }
 

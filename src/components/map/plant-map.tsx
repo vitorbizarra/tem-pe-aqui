@@ -14,6 +14,7 @@ import {
   TileLayer,
   useMap,
   useMapEvents,
+  ZoomControl,
 } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 
@@ -45,14 +46,18 @@ type Props = {
 
 export default function PlantMap({ filters, userLocation, focus }: Props) {
   return (
-    <div className="relative isolate">
+    <div className="relative isolate h-full w-full">
       <MapContainer
         bounds={BRAZIL_BOUNDS}
         minZoom={3}
         scrollWheelZoom
-        className="h-[60dvh] min-h-80 w-full rounded-xl border border-ink/15"
+        zoomControl={false}
+        className="h-full w-full"
         aria-label="Mapa com os pés cadastrados"
       >
+        {/* Top left is under the floating search on phones. */}
+        <ZoomControl position="bottomright" />
+        <ResizeWatcher />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -180,7 +185,7 @@ function MapNotice({ state }: { state: LoadState }) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 top-2 z-1000 flex justify-center px-2"
+      className="pointer-events-none absolute inset-x-0 bottom-10 z-1000 flex justify-center px-2 lg:top-3 lg:bottom-auto"
     >
       {message ? (
         <span className="rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow">
@@ -211,6 +216,17 @@ function UserLocationLayer({ location }: { location: Coordinates }) {
       </CircleMarker>
     </>
   );
+}
+
+/** The map shrinks when the list opens; Leaflet only notices window resizes on its own. */
+function ResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
 }
 
 function FocusController({ focus }: { focus: MapFocus | null }) {

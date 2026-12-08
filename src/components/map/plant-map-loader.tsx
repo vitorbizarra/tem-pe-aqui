@@ -6,10 +6,7 @@ import dynamic from "next/dynamic";
 export const PlantMap = dynamic(() => import("./plant-map"), {
   ssr: false,
   loading: () => (
-    <div
-      role="status"
-      className="flex h-[60dvh] min-h-80 w-full items-center justify-center rounded-xl border border-ink/15 bg-leaf-50 text-ink-muted"
-    >
+    <div role="status" className="flex h-full w-full items-center justify-center bg-leaf-50 text-ink-muted">
       Carregando mapa…
     </div>
   ),
