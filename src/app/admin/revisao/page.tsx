@@ -33,9 +33,9 @@ export default async function ReviewQueuePage() {
       <AdminNav current="revisao" />
 
       {queue.length === 0 ? (
-        <p className="rounded-xl border border-ink/15 bg-white p-4 text-ink">Nenhum pé esperando revisão.</p>
+        <p className="text-ink-muted">Nenhum pé esperando revisão.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="divide-y divide-ink/15">
           {queue.map((item) => (
             <QueueItem key={item.id} item={item} supabaseUrl={supabaseUrl} />
           ))}
@@ -47,7 +47,7 @@ export default async function ReviewQueuePage() {
 
 function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: string }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4">
+    <li className="flex flex-col gap-3 py-5 first:pt-0">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">Cadastrado como {item.species_name}</h2>
         {item.scientific_name ? (

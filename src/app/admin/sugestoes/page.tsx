@@ -48,11 +48,9 @@ export default async function SpeciesSuggestionsPage() {
       <AdminNav current="sugestoes" />
 
       {pending.length === 0 ? (
-        <p className="rounded-xl border border-ink/15 bg-white p-4 text-ink">
-          Nenhuma sugestão esperando aprovação.
-        </p>
+        <p className="text-ink-muted">Nenhuma sugestão esperando aprovação.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="divide-y divide-ink/15">
           {items.map(({ species, similar }) => (
             <SuggestionItem key={species.id} species={species} similar={similar} tagLabel={tagLabel} />
           ))}
@@ -72,7 +70,7 @@ function SuggestionItem({
   tagLabel: Map<string, string>;
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4">
+    <li className="flex flex-col gap-3 py-5 first:pt-0">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">{species.main_common_name}</h2>
         {species.scientific_name ? <p className="text-ink-muted italic">{species.scientific_name}</p> : null}

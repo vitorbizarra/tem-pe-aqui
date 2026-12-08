@@ -43,9 +43,9 @@ export default async function SuggestSpeciesPage({ searchParams }: Props) {
           <h2 id="my-suggestions" className="text-lg font-bold text-leaf-900">
             Suas sugestões aguardando aprovação
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-ink/10 border-y border-ink/10">
             {mine.map((species) => (
-              <li key={species.id} className="rounded-xl border border-ink/15 bg-white px-4 py-3">
+              <li key={species.id} className="py-3">
                 <span className="font-semibold text-ink">{species.main_common_name}</span>
                 {species.scientific_name ? (
                   <span className="text-ink-muted italic"> ({species.scientific_name})</span>

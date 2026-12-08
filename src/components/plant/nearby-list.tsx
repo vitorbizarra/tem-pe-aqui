@@ -12,27 +12,27 @@ type Props = {
 export function NearbyList({ plants, radiusKm, speciesName }: Props) {
   if (plants.length === 0) {
     return (
-      <p className="rounded-xl border border-ink/15 bg-white p-4 text-ink-muted">
+      <p className="text-ink-muted">
         {speciesName
           ? `Nenhum pé de ${speciesName} cadastrado num raio de ${radiusKm} km.`
           : `Nenhum pé cadastrado num raio de ${radiusKm} km.`}{" "}
-        Se você conhece um,{" "}
+        Conhece algum?{" "}
         <Link href="/cadastrar" className="font-semibold text-leaf-700 underline">
-          cadastre
-        </Link>{" "}
-        para ajudar outras pessoas.
+          Cadastre
+        </Link>
+        .
       </p>
     );
   }
 
   return (
-    <ol aria-label="Pés mais próximos, do mais perto ao mais longe" className="flex flex-col gap-2">
+    <ol
+      aria-label="Pés mais próximos, do mais perto ao mais longe"
+      className="-mx-4 divide-y divide-ink/10 border-y border-ink/10"
+    >
       {plants.map((plant) => (
         <li key={plant.id}>
-          <Link
-            href={`/pe/${plant.id}`}
-            className="flex flex-col gap-1 rounded-xl border border-ink/15 bg-white p-4 hover:border-leaf-600 hover:bg-leaf-50"
-          >
+          <Link href={`/pe/${plant.id}`} className="flex flex-col gap-0.5 px-4 py-3 hover:bg-leaf-50">
             <span className="flex items-baseline justify-between gap-3">
               <span className="font-semibold text-leaf-900">{plant.species_name}</span>
               <span className="shrink-0 text-sm font-semibold text-ink">

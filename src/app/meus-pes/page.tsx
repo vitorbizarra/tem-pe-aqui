@@ -58,7 +58,7 @@ export default async function MyPlantsPage() {
       ) : null}
 
       {plants.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-ink/15">
           {plants.map((plant) => (
             <PlantItem key={plant.id} plant={plant} supabaseUrl={supabaseUrl} />
           ))}
@@ -74,7 +74,7 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
   const isPublic = plant.status !== "under_review";
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:flex-row">
+    <li className="flex flex-col gap-3 py-5 first:pt-0 sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-leaf-50 sm:w-32">
         {firstPhoto ? (
           <Image

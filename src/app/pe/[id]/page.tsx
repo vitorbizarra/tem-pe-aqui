@@ -128,7 +128,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
         </ul>
       ) : null}
 
-      <dl className="grid gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:grid-cols-2">
+      <dl className="divide-y divide-ink/10 border-y border-ink/10">
         <Detail term="Última confirmação">
           {formatLastConfirmed(plant.last_confirmed_at)}
           {plant.not_found_count > 0 ? (
@@ -183,8 +183,8 @@ export default async function PlantPage({ params, searchParams }: Props) {
 
 function Detail({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-sm font-semibold text-ink-muted">{term}</dt>
+    <div className="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-4">
+      <dt className="text-sm font-semibold text-ink-muted sm:w-40 sm:shrink-0 sm:pt-0.5">{term}</dt>
       <dd className="text-ink">{children}</dd>
     </div>
   );
