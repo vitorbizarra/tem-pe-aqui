@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { signOut } from "@/app/auth/actions";
 import { RemovePlantButton } from "@/components/plant/remove-plant-button";
 import { requireUser } from "@/lib/auth/session";
 import { getPublicEnv } from "@/lib/env";
@@ -43,22 +44,27 @@ export default async function MyPlantsPage() {
                 : `${plants.length} pés cadastrados por você.`}
           </p>
         </div>
-        <Link
-          href="/cadastrar"
-          className="flex min-h-12 items-center rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800"
-        >
+        <Link href="/cadastrar" className="btn btn-primary min-h-12 px-5">
           Cadastrar um pé
         </Link>
       </div>
 
-      {user.isAdmin ? (
-        <Link href="/admin" className="self-start font-semibold text-leaf-700 underline sm:hidden">
-          Ir para a administração
-        </Link>
-      ) : null}
+      {/* On phones the header has no room for these. */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 sm:hidden">
+        {user.isAdmin ? (
+          <Link href="/admin" className="flex min-h-11 items-center font-bold text-ink underline">
+            Ir para a administração
+          </Link>
+        ) : null}
+        <form action={signOut}>
+          <button type="submit" className="min-h-11 font-bold text-ink underline">
+            Sair da conta
+          </button>
+        </form>
+      </div>
 
       {plants.length > 0 ? (
-        <ul className="divide-y divide-ink/15">
+        <ul className="flex flex-col gap-4">
           {plants.map((plant) => (
             <PlantItem key={plant.id} plant={plant} supabaseUrl={supabaseUrl} />
           ))}
@@ -74,8 +80,8 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
   const isPublic = plant.status !== "under_review";
 
   return (
-    <li className="flex flex-col gap-3 py-5 first:pt-0 sm:flex-row">
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-leaf-50 sm:w-32">
+    <li className="box flex flex-col gap-3 p-4 sm:flex-row">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-32">
         {firstPhoto ? (
           <Image
             src={plantPhotoUrl(supabaseUrl, firstPhoto)}
@@ -105,10 +111,7 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
               Ver<span className="sr-only"> pé de {plant.species_name}</span>
             </Link>
           ) : null}
-          <Link
-            href={`/meus-pes/${plant.id}/editar`}
-            className="flex min-h-11 items-center rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
-          >
+          <Link href={`/meus-pes/${plant.id}/editar`} className="btn btn-secondary min-h-11 px-4">
             Editar<span className="sr-only"> pé de {plant.species_name}</span>
           </Link>
           <RemovePlantButton plantId={plant.id} speciesName={plant.species_name} />
