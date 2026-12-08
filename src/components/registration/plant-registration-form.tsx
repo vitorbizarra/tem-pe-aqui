@@ -166,11 +166,7 @@ export function PlantRegistrationForm() {
                 Trocar
               </button>
             </div>
-          ) : (
-            <p className="text-sm text-ink-muted">
-              Não achou a planta? A sugestão de espécies novas chega em breve.
-            </p>
-          )}
+          ) : null}
         </div>
       ) : null}
 
