@@ -457,6 +457,17 @@ export type Database = {
         };
         Returns: string;
       };
+      update_species_suggestion: {
+        Args: {
+          description?: string;
+          main_common_name: string;
+          other_names?: string[];
+          scientific_name?: string;
+          species_id: string;
+          tag_slugs?: string[];
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
