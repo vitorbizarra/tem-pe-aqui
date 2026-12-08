@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { mapLinks } from "@/lib/geo/map-links";
+import { detectPlatform, directionsHref, type Platform } from "@/lib/geo/map-links";
 
 type Props = {
   lat: number;
@@ -13,38 +13,37 @@ type Props = {
 
 const noop = () => () => {};
 
-/** `geo:` links only work on Android; elsewhere they would do nothing. */
-function useIsAndroid(): boolean {
+/** Read after hydration; the server renders the Google Maps link. */
+function usePlatform(): Platform {
   return useSyncExternalStore(
     noop,
-    () => /android/i.test(navigator.userAgent),
-    () => false,
+    () => detectPlatform(navigator.userAgent),
+    () => "other",
   );
 }
 
+/** A single "Como chegar" button that opens the person's own map app. */
 export function DirectionsLinks({ lat, lng, label }: Props) {
-  const isAndroid = useIsAndroid();
-  const links = mapLinks({ lat, lng }, label).filter((link) => link.app !== "geo" || isAndroid);
+  const platform = usePlatform();
+  const opensInBrowser = platform !== "android";
 
   return (
-    <section aria-labelledby="directions-heading" className="flex flex-col gap-2">
-      <h2 id="directions-heading" className="text-lg font-bold text-leaf-900">
-        Como chegar
-      </h2>
-      <ul className="flex flex-wrap gap-2">
-        {links.map((link) => (
-          <li key={link.app}>
-            <a
-              href={link.href}
-              {...(link.app === "geo" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              className="btn btn-secondary min-h-11 px-4"
-            >
-              {link.label}
-              {link.app === "geo" ? null : <span className="sr-only"> (abre em nova aba)</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <a
+      href={directionsHref({ lat, lng }, label, platform)}
+      {...(opensInBrowser ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="btn btn-primary w-full text-base"
+    >
+      <RouteIcon />
+      Como chegar
+      {opensInBrowser ? <span className="sr-only"> (abre em nova aba)</span> : null}
+    </a>
+  );
+}
+
+function RouteIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth={2.5}>
+      <path d="M3 11 21 3l-8 18-2-8-8-2z" strokeLinejoin="round" />
+    </svg>
   );
 }

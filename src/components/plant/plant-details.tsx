@@ -44,6 +44,10 @@ export function PlantDetails({ plant, user, sentRecently, justCreated, headingId
         </Link>
       </header>
 
+      {plant.status === "removed" ? null : (
+        <DirectionsLinks lat={plant.lat} lng={plant.lng} label={`Pé de ${plant.species_name}`} />
+      )}
+
       {plant.status === "removed" ? (
         <p role="note" className="box p-4 font-medium text-ink">
           {plant.is_owner
@@ -130,8 +134,6 @@ export function PlantDetails({ plant, user, sentRecently, justCreated, headingId
           Quem cadastrou preferiu não mostrar o ponto exato. Procure pela planta nos arredores.
         </p>
       ) : null}
-
-      <DirectionsLinks lat={plant.lat} lng={plant.lng} label={`Pé de ${plant.species_name}`} />
 
       {isPublic ? (
         <PlantReportActions
