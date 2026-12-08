@@ -25,6 +25,7 @@ export function SpeciesSearch({ filters, selectedSpeciesName }: Props) {
     <SpeciesCombobox
       label="Qual planta você procura?"
       onSelect={(match) => navigate({ ...filters, speciesId: match.id })}
+      offerSuggestion
       footer={
         filters.speciesId && selectedSpeciesName ? (
           <div className="flex flex-wrap items-center gap-2">
