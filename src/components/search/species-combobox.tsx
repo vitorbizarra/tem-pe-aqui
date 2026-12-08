@@ -14,6 +14,8 @@ type Props = {
   footer?: React.ReactNode;
   /** When nothing is found, offer to suggest the typed name as a new species. */
   offerSuggestion?: boolean;
+  /** Floating over the map: the label is read by screen readers only and the empty status line takes no room. */
+  compact?: boolean;
 };
 
 const DEBOUNCE_MS = 250;
@@ -26,6 +28,7 @@ export function SpeciesCombobox({
   onSelect,
   footer,
   offerSuggestion = false,
+  compact = false,
 }: Props) {
   const inputId = useId();
   const listboxId = useId();
@@ -113,7 +116,7 @@ export function SpeciesCombobox({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-base font-semibold text-leaf-900">
+      <label htmlFor={inputId} className={compact ? "sr-only" : "text-base font-semibold text-leaf-900"}>
         {label}
       </label>
 
@@ -175,7 +178,11 @@ export function SpeciesCombobox({
         </ul>
       </div>
 
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
+      <p
+        role="status"
+        aria-live="polite"
+        className={compact && !statusMessage ? "sr-only" : "min-h-5 text-sm text-ink-muted"}
+      >
         {statusMessage}
       </p>
 

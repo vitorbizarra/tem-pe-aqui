@@ -26,6 +26,8 @@ export function SpeciesSearch({ filters, selectedSpeciesName }: Props) {
       label="Qual planta você procura?"
       onSelect={(match) => navigate({ ...filters, speciesId: match.id })}
       offerSuggestion
+      compact
+      placeholder="Qual planta você procura?"
       footer={
         filters.speciesId && selectedSpeciesName ? (
           <div className="flex flex-wrap items-center gap-2">
