@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     default: "Tem Pé Aqui",
     template: "%s · Tem Pé Aqui",
   },
-  description: "Encontre o pé de planta mais perto de você — e cadastre os que você conhece.",
+  description: "Encontre o pé de planta mais perto de você e cadastre os que você conhece.",
   applicationName: "Tem Pé Aqui",
 };
 

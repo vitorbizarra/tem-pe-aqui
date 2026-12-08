@@ -19,10 +19,9 @@ type Props = {
 };
 
 const THANKS: Record<ReportKind, string> = {
-  confirmed: "Obrigado! Você confirmou que o pé ainda está lá.",
-  not_found: "Obrigado pelo aviso. Se mais pessoas não encontrarem, o pé aparece como incerto no mapa.",
-  wrong_species:
-    "Obrigado pelo aviso. Se mais pessoas avisarem, o pé fica oculto até um administrador conferir.",
+  confirmed: "Confirmação registrada.",
+  not_found: "Aviso registrado. Com 3 avisos, o pé aparece como incerto no mapa.",
+  wrong_species: "Aviso registrado. Com 3 avisos, o pé fica oculto até um administrador conferir.",
 };
 
 const SENT: Record<ReportKind, string> = {
@@ -43,7 +42,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
     return (
       <Section>
         <p className="text-ink-muted">
-          Passou por este pé? Entre para confirmar que ele ainda está lá ou avisar se não encontrou.
+          Entre para confirmar que o pé ainda está lá ou avisar que não encontrou.
         </p>
         <Link
           href={`/entrar?next=${encodeURIComponent(`/pe/${plantId}`)}`}
@@ -168,7 +167,7 @@ function Section({ children }: { children: React.ReactNode }) {
   return (
     <section aria-labelledby="report-heading" className="flex flex-col gap-3">
       <h2 id="report-heading" className="text-lg font-bold text-leaf-900">
-        Você passou por aqui?
+        Este pé ainda está lá?
       </h2>
       {children}
     </section>

@@ -32,8 +32,7 @@ export default async function SuggestSpeciesPage({ searchParams }: Props) {
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold text-leaf-900 sm:text-3xl">Sugerir uma espécie</h1>
         <p className="text-ink-muted">
-          Não achou a planta na busca? Conte qual é. Um administrador confere e, depois de aprovada, ela
-          aparece na busca e no cadastro.
+          Um administrador confere antes de ela aparecer na busca e no cadastro.
         </p>
       </div>
 

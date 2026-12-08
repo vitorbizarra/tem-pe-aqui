@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Tem Pé Aqui",
     short_name: "Tem Pé Aqui",
-    description: "Encontre o pé de planta mais perto de você — e cadastre os que você conhece.",
+    description: "Encontre o pé de planta mais perto de você e cadastre os que você conhece.",
     lang: "pt-BR",
     start_url: "/",
     scope: "/",

@@ -16,6 +16,7 @@ import { NotesField } from "./notes-field";
 import { PhotoPicker, type PickedPhoto } from "./photo-picker";
 
 const STEPS = ["Qual planta?", "Onde fica?", "Fotos e observações"] as const;
+const STEP_SHORT = ["Planta", "Local", "Fotos"] as const;
 type Step = 0 | 1 | 2;
 
 type Species = Pick<SpeciesMatch, "id" | "main_common_name" | "scientific_name">;
@@ -116,12 +117,11 @@ export function PlantRegistrationForm() {
           <li
             key={label}
             aria-current={index === step ? "step" : undefined}
-            className={`flex flex-col gap-1 border-t-4 pt-2 text-sm ${
+            className={`border-t-4 pt-2 text-sm ${
               index <= step ? "border-leaf-700 text-leaf-900" : "border-ink/15 text-ink-muted"
             } ${index === step ? "font-bold" : ""}`}
           >
-            <span>Passo {index + 1}</span>
-            <span className="hidden sm:inline">{label}</span>
+            {STEP_SHORT[index]}
           </li>
         ))}
       </ol>
@@ -145,7 +145,7 @@ export function PlantRegistrationForm() {
                 <Link href="/sugerir-especie" className="font-semibold text-leaf-700 underline">
                   Sugira uma espécie nova
                 </Link>
-                . Depois que um administrador aprovar, você pode cadastrar o pé.
+                .
               </p>
             }
           />

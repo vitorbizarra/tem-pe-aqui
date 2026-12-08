@@ -96,7 +96,7 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
           Nome científico <span className="font-normal text-ink-muted">(opcional)</span>
         </label>
         <p id={ids.scientificHint} className="text-sm text-ink-muted">
-          Se souber. Ex.: <i>Plectranthus barbatus</i>.
+          Ex.: <i>Plectranthus barbatus</i>.
         </p>
         <input
           id={ids.scientific}
@@ -116,7 +116,7 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
           Outros nomes <span className="font-normal text-ink-muted">(opcional)</span>
         </label>
         <p id={ids.othersHint} className="text-sm text-ink-muted">
-          Como a planta também é conhecida, separados por vírgula. Ajuda as pessoas a encontrarem.
+          Separados por vírgula.
         </p>
         <input
           id={ids.others}
@@ -174,8 +174,7 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
           role="status"
           className="rounded-xl border border-leaf-600 bg-leaf-50 p-4 font-medium text-leaf-900"
         >
-          Obrigado! A sugestão “{sentName}” foi enviada. Ela aparece na busca depois que um administrador
-          aprovar.
+          Sugestão “{sentName}” enviada. Ela entra na busca quando um administrador aprovar.
         </p>
       ) : null}
 

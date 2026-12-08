@@ -80,7 +80,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
           role="status"
           className="rounded-xl border border-leaf-600 bg-leaf-50 p-4 font-medium text-leaf-900"
         >
-          Pronto! O pé foi cadastrado e já aparece no mapa. Obrigado por ajudar.
+          Pé cadastrado. Ele já aparece no mapa.
         </p>
       ) : null}
 
