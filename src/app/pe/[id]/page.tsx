@@ -6,6 +6,7 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { PlantReviewActions } from "@/components/admin/plant-review-actions";
+import { DirectionsLinks } from "@/components/plant/directions-links";
 import { PlantReportActions } from "@/components/plant/plant-report-actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { availableReports, fetchRecentReportKinds } from "@/lib/community/reports";
@@ -43,7 +44,6 @@ export default async function PlantPage({ params, searchParams }: Props) {
 
   const { supabaseUrl } = getPublicEnv();
   const approximate = plant.precision === "approximate";
-  const osmUrl = `https://www.openstreetmap.org/?mlat=${plant.lat}&mlon=${plant.lng}#map=${approximate ? 16 : 18}/${plant.lat}/${plant.lng}`;
 
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:py-8">
@@ -158,15 +158,7 @@ export default async function PlantPage({ params, searchParams }: Props) {
         </p>
       ) : null}
 
-      <a
-        href={osmUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-12 items-center justify-center rounded-xl border border-leaf-700 px-5 font-semibold text-leaf-800 hover:bg-leaf-50"
-      >
-        Abrir no OpenStreetMap
-        <span className="sr-only"> (abre em nova aba)</span>
-      </a>
+      <DirectionsLinks lat={plant.lat} lng={plant.lng} label={`Pé de ${plant.species_name}`} />
 
       {isPublic ? (
         <PlantReportActions
