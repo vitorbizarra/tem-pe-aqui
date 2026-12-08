@@ -128,21 +128,18 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
         />
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-semibold text-leaf-900">
+      <fieldset className="flex flex-col">
+        <legend className="mb-1 font-semibold text-leaf-900">
           Para que se usa <span className="font-normal text-ink-muted">(opcional)</span>
         </legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-x-4">
           {tags.map((tag) => (
-            <label
-              key={tag.slug}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/25 bg-white px-4 has-checked:border-leaf-700 has-checked:bg-leaf-50"
-            >
+            <label key={tag.slug} className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
               <input
                 type="checkbox"
                 checked={tagSlugs.includes(tag.slug)}
                 onChange={() => toggleTag(tag.slug)}
-                className="size-4 accent-leaf-700"
+                className="size-5 accent-leaf-700"
               />
               {tag.label}
             </label>
