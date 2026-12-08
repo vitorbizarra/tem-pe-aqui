@@ -4,6 +4,8 @@ create extension if not exists pgtap with schema extensions;
 select plan(16);
 
 delete from public.plants;
+-- Start without suggestions left in a development database (rolled back at the end).
+delete from public.species where status = 'pending';
 
 insert into auth.users (id, email) values
   ('b0000000-0000-4000-8000-000000000001', 'owner@test.local'),
