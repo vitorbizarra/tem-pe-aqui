@@ -8,7 +8,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { fetchRecentReportKinds, type ReportKind } from "@/lib/community/reports";
 import { fetchPlant } from "@/lib/plants/queries";
 import { createClient } from "@/lib/supabase/server";
-import { parseMapFilters, parsePlantParam } from "@/lib/validation/map-filters";
+import { SITE_NAME, pageShareMetadata } from "@/lib/site";
+import { mapHref, parseMapFilters, parsePlantParam, plantHref } from "@/lib/validation/map-filters";
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,16 +27,28 @@ const loadPlant = cache(async (plantId: string | null) => {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
   const plant = await loadPlant(parsePlantParam(params));
-  if (plant) return { title: `Pé de ${plant.species_name}` };
+  if (plant) {
+    const scientific = plant.scientific_name ? ` (${plant.scientific_name})` : "";
+    return pageShareMetadata(
+      `Pé de ${plant.species_name} · ${SITE_NAME}`,
+      `Pé de ${plant.species_name}${scientific} marcado no mapa do ${SITE_NAME}. Veja onde fica, as fotos e como chegar.`,
+      plantHref(plant.id),
+    );
+  }
   const filters = parseMapFilters(params);
-  if (!filters.speciesId) return {};
+  if (!filters.speciesId) return { alternates: { canonical: "/" } };
   const supabase = await createClient();
   const { data } = await supabase
     .from("species")
     .select("main_common_name")
     .eq("id", filters.speciesId)
     .maybeSingle();
-  return data ? { title: { absolute: `Onde tem ${data.main_common_name} · Tem Pé Aqui` } } : {};
+  if (!data) return {};
+  return pageShareMetadata(
+    `Onde tem ${data.main_common_name} · ${SITE_NAME}`,
+    `Veja no mapa onde tem pé de ${data.main_common_name} perto de você e como chegar até ele.`,
+    mapHref({ speciesId: filters.speciesId, tag: null }),
+  );
 }
 
 export default async function HomePage({ searchParams }: Props) {
