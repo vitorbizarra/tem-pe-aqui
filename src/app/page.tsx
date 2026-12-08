@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
 import { PlantExplorer } from "@/components/plant/plant-explorer";
-import { SpeciesSearch } from "@/components/search/species-search";
-import { TagFilter, type Tag } from "@/components/search/tag-filter";
+import type { Tag } from "@/components/search/search-form";
 import { createClient } from "@/lib/supabase/server";
 import { parseMapFilters } from "@/lib/validation/map-filters";
 
@@ -48,16 +47,7 @@ export default async function HomePage({ searchParams }: Props) {
   return (
     <>
       <h1 className="sr-only">Encontre o pé de planta mais perto de você</h1>
-      <PlantExplorer
-        filters={finalFilters}
-        speciesName={speciesName}
-        search={
-          <>
-            <SpeciesSearch filters={finalFilters} selectedSpeciesName={speciesName} />
-            <TagFilter tags={tags} filters={finalFilters} />
-          </>
-        }
-      />
+      <PlantExplorer filters={finalFilters} speciesName={speciesName} tags={tags} />
     </>
   );
 }

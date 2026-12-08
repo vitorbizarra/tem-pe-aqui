@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
-import type { Tag } from "@/components/search/tag-filter";
+import type { Tag } from "@/components/search/search-form";
 import { suggestSpecies } from "@/lib/community/species-suggestions";
 import { plantErrorMessage } from "@/lib/plants/errors";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +16,7 @@ type Props = {
   initialName: string;
 };
 
-const FIELD = "w-full rounded-xl border border-ink/25 bg-white px-4 text-base text-ink";
+const FIELD = "field";
 
 export function SpeciesSuggestionForm({ tags, initialName }: Props) {
   const router = useRouter();
@@ -139,7 +139,7 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
                 type="checkbox"
                 checked={tagSlugs.includes(tag.slug)}
                 onChange={() => toggleTag(tag.slug)}
-                className="size-5 accent-leaf-700"
+                className="size-5 accent-ink"
               />
               {tag.label}
             </label>
@@ -167,20 +167,12 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
         </p>
       ) : null}
       {sentName ? (
-        <p
-          role="status"
-          className="rounded-xl border border-leaf-600 bg-leaf-50 p-4 font-medium text-leaf-900"
-        >
+        <p role="status" className="box bg-leaf-50 p-4 font-medium text-leaf-900">
           Sugestão “{sentName}” enviada. Ela entra na busca quando um administrador aprovar.
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={sending}
-        aria-busy={sending}
-        className="min-h-12 rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800 disabled:opacity-70"
-      >
+      <button type="submit" disabled={sending} aria-busy={sending} className="btn btn-primary min-h-12 px-5">
         {sending ? "Enviando…" : "Enviar sugestão"}
       </button>
     </form>

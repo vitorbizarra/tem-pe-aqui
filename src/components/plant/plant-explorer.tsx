@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { PlantMap, type MapFocus } from "@/components/map/plant-map-loader";
 import { getCurrentPosition, GeolocationFailure, type Coordinates } from "@/lib/geo/geolocation";
 import { fetchNearbyPlants, type NearbyPlant } from "@/lib/plants/queries";
 import { createClient } from "@/lib/supabase/client";
 import type { MapFilters } from "@/lib/validation/map-filters";
+
+import { SearchForm, SearchIcon, type Tag } from "@/components/search/search-form";
 
 import { NearbyList } from "./nearby-list";
 
@@ -16,19 +18,23 @@ const NEAR_ME_ZOOM = 15;
 type Props = {
   filters: MapFilters;
   speciesName: string | null;
-  /** Search and usage filters, rendered on the server. */
-  search: ReactNode;
+  /** Usage tags offered as filters. */
+  tags: Tag[];
 };
 
 type Keyed<T> = { key: string; value: T };
 
 /**
- * Full-screen map with the search on top and the "near me" list below
- * (phones) or in a side panel (desktop). Location is requested only when
+ * Full-screen map. Phones: a search button that opens a side panel, a
+ * floating "near me" button and, after locating, the list under the map.
+ * Desktop: search and list in a side panel. Location is requested only when
  * the user taps the button.
  */
-export function PlantExplorer({ filters, speciesName, search }: Props) {
+export function PlantExplorer({ filters, speciesName, tags }: Props) {
   const listId = useId();
+  const searchTitleId = useId();
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   // Phones: the list opens after locating and can be folded to see more map.
   const [listOpen, setListOpen] = useState(false);
   const [location, setLocation] = useState<Coordinates | null>(null);
@@ -81,44 +87,53 @@ export function PlantExplorer({ filters, speciesName, search }: Props) {
     }
   }
 
+  function openSearch() {
+    setSearchOpen(true);
+    searchDialog.current?.showModal();
+  }
+
   const listReady = nearby !== null && nearby.key === nearbyKey;
   const listFailed = nearbyError !== null && nearbyError.key === nearbyKey;
   const listLoading = nearbyKey !== null && !listReady && !listFailed;
 
   const count = listReady ? nearby.value.length : null;
+  const tagLabel = tags.find((tag) => tag.slug === filters.tag)?.label ?? null;
+  const filterSummary = [speciesName, tagLabel].filter(Boolean).join(" · ");
+  const formKey = `${filters.speciesId}|${filters.tag}`;
+  const locateLabel = locating
+    ? "Procurando sua localização…"
+    : location
+      ? "Atualizar minha localização"
+      : "Perto de mim";
 
   return (
-    <div className="relative flex h-[calc(100dvh-3.5rem-1px)] flex-col lg:flex-row">
-      {/* Phones: the children of this panel are laid out by the outer column (search floats
-          over the map, the list sits under it). Desktop: a side panel. */}
-      <div className="contents lg:flex lg:w-96 lg:shrink-0 lg:flex-col lg:border-r lg:border-ink/15 lg:bg-paper">
-        <div className="absolute inset-x-0 top-0 z-1100 p-2 lg:static lg:z-auto lg:p-0">
-          <div className="flex flex-col gap-2 rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur lg:rounded-none lg:bg-transparent lg:shadow-none lg:backdrop-blur-none">
-            {search}
-          </div>
+    <div className="relative flex h-[calc(100dvh-3.5rem-3px)] flex-col lg:flex-row">
+      {/* Phones: the children of this panel are laid out by the outer column (the list
+          sits under the map). Desktop: a side panel with the search on top. */}
+      <div className="contents lg:flex lg:w-96 lg:shrink-0 lg:flex-col lg:border-r-3 lg:border-ink lg:bg-paper">
+        <div className="border-b-3 border-ink px-4 py-4 max-lg:hidden">
+          <SearchForm key={formKey} tags={tags} filters={filters} speciesName={speciesName} autoApply />
         </div>
 
         <section
           aria-labelledby="nearby-heading"
-          className="z-1100 flex max-h-[45%] min-h-0 flex-col border-t border-ink/15 bg-paper shadow-[0_-4px_12px_rgb(0_0_0/0.08)] max-lg:order-last lg:max-h-none lg:flex-1 lg:border-t-0 lg:shadow-none"
+          className={`z-1100 flex max-h-[45%] min-h-0 flex-col border-t-3 border-ink bg-paper max-lg:order-last lg:max-h-none lg:flex-1 lg:border-t-0 ${location ? "" : "max-lg:hidden"}`}
         >
           <div className="flex flex-col gap-2 px-4 pt-3 pb-3 lg:pb-2">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="nearby-heading" className="text-base font-bold text-leaf-900 lg:text-lg">
+              <h2 id="nearby-heading" className="text-lg font-bold text-ink">
                 {speciesName ? `${speciesName} perto de você` : "Pés perto de você"}
                 {count !== null ? <span className="font-normal text-ink-muted"> ({count})</span> : null}
               </h2>
-              {location ? (
-                <button
-                  type="button"
-                  onClick={() => setListOpen((open) => !open)}
-                  aria-expanded={listOpen}
-                  aria-controls={listId}
-                  className="min-h-11 rounded-lg px-3 text-sm font-semibold text-leaf-700 underline lg:hidden"
-                >
-                  {listOpen ? "Ver mais mapa" : "Ver lista"}
-                </button>
-              ) : null}
+              <button
+                type="button"
+                onClick={() => setListOpen((open) => !open)}
+                aria-expanded={listOpen}
+                aria-controls={listId}
+                className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-bold text-ink underline lg:hidden"
+              >
+                {listOpen ? "Ver mais mapa" : "Ver lista"}
+              </button>
             </div>
 
             <button
@@ -126,24 +141,20 @@ export function PlantExplorer({ filters, speciesName, search }: Props) {
               onClick={handleNearMe}
               disabled={locating}
               aria-busy={locating}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-leaf-700 px-5 text-base font-semibold text-white hover:bg-leaf-800 disabled:cursor-wait disabled:opacity-80"
+              className="btn btn-primary min-h-12 gap-2 px-5 text-base max-lg:hidden"
             >
               <LocateIcon />
-              {locating
-                ? "Procurando sua localização…"
-                : location
-                  ? "Atualizar minha localização"
-                  : "Perto de mim"}
+              {locateLabel}
             </button>
             {locationError ? (
-              <p role="alert" className="text-sm font-medium text-danger">
+              <p role="alert" className="text-sm font-medium text-danger max-lg:hidden">
                 {locationError}
               </p>
-            ) : !location ? (
-              <p className="text-sm text-ink-muted">
-                Mostra os pés mais próximos. Sua localização não é salva.
+            ) : (
+              <p className={`text-sm text-ink-muted ${listOpen ? "" : "max-lg:hidden"}`}>
+                Sua localização não é salva.
               </p>
-            ) : null}
+            )}
           </div>
 
           <div
@@ -171,7 +182,94 @@ export function PlantExplorer({ filters, speciesName, search }: Props) {
 
       <div className="relative min-h-0 flex-1">
         <PlantMap filters={filters} userLocation={location} focus={focus} />
+
+        {/* Phones: only two controls over the map. */}
+        <button
+          type="button"
+          onClick={openSearch}
+          aria-haspopup="dialog"
+          className="btn btn-secondary absolute top-3 left-3 z-10 max-w-[calc(100%-1.5rem)] justify-start rounded-full px-4 lg:hidden"
+        >
+          <SearchIcon />
+          <span className="truncate">
+            {filterSummary ? (
+              <>
+                <span className="sr-only">Buscar. Filtro atual: </span>
+                {filterSummary}
+              </>
+            ) : (
+              "Buscar planta"
+            )}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleNearMe}
+          disabled={locating}
+          aria-busy={locating}
+          aria-label={locateLabel}
+          className="btn btn-primary absolute right-3 bottom-8 z-10 size-14 rounded-full p-0 lg:hidden"
+        >
+          <span className={locating ? "animate-pulse" : undefined}>
+            <LocateIcon />
+          </span>
+        </button>
+
+        {locationError ? (
+          <div
+            role="alert"
+            className="box absolute inset-x-3 bottom-26 z-10 flex items-start gap-2 p-3 text-sm font-medium lg:hidden"
+          >
+            <span className="flex-1">{locationError}</span>
+            <button
+              type="button"
+              onClick={() => setLocationError(null)}
+              className="-m-2 flex size-11 shrink-0 items-center justify-center text-lg font-bold"
+            >
+              <span aria-hidden="true">×</span>
+              <span className="sr-only">Fechar aviso</span>
+            </button>
+          </div>
+        ) : null}
       </div>
+
+      <dialog
+        ref={searchDialog}
+        aria-labelledby={searchTitleId}
+        onClose={() => setSearchOpen(false)}
+        // A tap on the backdrop (outside the panel) closes it.
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(24rem,88vw)] max-w-none border-r-3 border-ink bg-paper p-0 text-ink backdrop:bg-ink/50 lg:hidden"
+      >
+        {searchOpen ? (
+          <div className="flex flex-col gap-4 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id={searchTitleId} className="text-2xl font-bold">
+                Buscar
+              </h2>
+              <button
+                type="button"
+                onClick={() => searchDialog.current?.close()}
+                className="btn btn-secondary size-11 min-h-11 p-0 text-xl"
+              >
+                <span aria-hidden="true">×</span>
+                <span className="sr-only">Fechar</span>
+              </button>
+            </div>
+            <SearchForm
+              key={formKey}
+              tags={tags}
+              filters={filters}
+              speciesName={speciesName}
+              onApplied={() => searchDialog.current?.close()}
+              autoFocus
+            />
+          </div>
+        ) : null}
+      </dialog>
     </div>
   );
 }
