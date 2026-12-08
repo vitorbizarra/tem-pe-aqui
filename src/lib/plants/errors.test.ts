@@ -28,6 +28,18 @@ describe("plantErrorMessage", () => {
     ).toMatch(/Algo deu errado/);
   });
 
+  it("shows our duplicate species message but hides raw unique violations", () => {
+    expect(plantErrorMessage({ code: "23505", message: "Essa espécie já existe ou já foi sugerida." })).toBe(
+      "Essa espécie já existe ou já foi sugerida.",
+    );
+    expect(
+      plantErrorMessage({
+        code: "23505",
+        message: 'duplicate key value violates unique constraint "species_scientific_name_key"',
+      }),
+    ).toMatch(/Algo deu errado/);
+  });
+
   it("explains expired sessions", () => {
     expect(plantErrorMessage({ code: "PGRST303", message: "JWT expired" })).toMatch(/sessão expirou/);
   });

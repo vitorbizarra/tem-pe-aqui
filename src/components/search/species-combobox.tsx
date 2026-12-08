@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { searchSpecies, type SpeciesMatch } from "@/lib/plants/queries";
@@ -11,6 +12,8 @@ type Props = {
   onSelect: (match: SpeciesMatch) => void;
   /** Extra content under the status line, e.g. a "suggest a species" link. */
   footer?: React.ReactNode;
+  /** When nothing is found, offer to suggest the typed name as a new species. */
+  offerSuggestion?: boolean;
 };
 
 const DEBOUNCE_MS = 250;
@@ -22,6 +25,7 @@ export function SpeciesCombobox({
   placeholder = "Ex.: arruda, boldo, pitanga",
   onSelect,
   footer,
+  offerSuggestion = false,
 }: Props) {
   const inputId = useId();
   const listboxId = useId();
@@ -105,6 +109,8 @@ export function SpeciesCombobox({
         results.length === 1 ? "1 planta encontrada." : `${results.length} plantas encontradas.`;
   }
 
+  const nothingFound = term.length >= MIN_CHARS && status === "idle" && results.length === 0;
+
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={inputId} className="text-base font-semibold text-leaf-900">
@@ -172,6 +178,15 @@ export function SpeciesCombobox({
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
         {statusMessage}
       </p>
+
+      {offerSuggestion && nothingFound ? (
+        <Link
+          href={`/sugerir-especie?nome=${encodeURIComponent(term)}`}
+          className="self-start text-sm font-semibold text-leaf-700 underline"
+        >
+          Sugerir “{term}” como nova espécie
+        </Link>
+      ) : null}
 
       {footer}
     </div>

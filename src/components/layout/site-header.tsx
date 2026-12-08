@@ -12,7 +12,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold text-leaf-800 max-[400px]:text-base"
+          className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold whitespace-nowrap text-leaf-800 max-[400px]:text-base"
         >
           <LeafMark />
           Tem Pé Aqui
@@ -30,6 +30,15 @@ export async function SiteHeader() {
           </Link>
           {user ? (
             <>
+              {/* On phones the admin area is linked from Meus pés, so the header fits. */}
+              {user.isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-leaf-700 hover:bg-leaf-50 max-sm:hidden"
+                >
+                  Admin
+                </Link>
+              ) : null}
               <Link
                 href="/meus-pes"
                 className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-ink hover:bg-leaf-50"

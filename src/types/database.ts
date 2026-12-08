@@ -309,6 +309,32 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_pending_species: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          description: string;
+          id: string;
+          main_common_name: string;
+          other_names: string[];
+          scientific_name: string;
+          suggested_by_name: string;
+          tag_slugs: string[];
+        }[];
+      };
+      admin_review_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          last_reported_at: string;
+          photo_paths: string[];
+          scientific_name: string;
+          species_id: string;
+          species_name: string;
+          wrong_species_count: number;
+        }[];
+      };
       create_plant: {
         Args: {
           is_private_property: boolean;
@@ -409,6 +435,7 @@ export type Database = {
         Args: { action: string; new_species_id?: string; plant_id: string };
         Returns: undefined;
       };
+      review_species: { Args: { action: string; species_id: string }; Returns: undefined };
       search_species: {
         Args: { query: string };
         Returns: {

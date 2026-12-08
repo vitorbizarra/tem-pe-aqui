@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -137,6 +138,16 @@ export function PlantRegistrationForm() {
               setSpecies(match);
               setError(null);
             }}
+            offerSuggestion
+            footer={
+              <p className="text-sm text-ink-muted">
+                Não achou a planta?{" "}
+                <Link href="/sugerir-especie" className="font-semibold text-leaf-700 underline">
+                  Sugira uma espécie nova
+                </Link>
+                . Depois que um administrador aprovar, você pode cadastrar o pé.
+              </p>
+            }
           />
           {species ? (
             <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-leaf-700 bg-leaf-50 p-4">

@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 
+import { PlantReviewActions } from "@/components/admin/plant-review-actions";
+import { PlantReportActions } from "@/components/plant/plant-report-actions";
+import { getCurrentUser } from "@/lib/auth/session";
+import { availableReports, fetchRecentReportKinds } from "@/lib/community/reports";
 import { getPublicEnv } from "@/lib/env";
 import { formatLastConfirmed } from "@/lib/format";
 import { plantPhotoUrl } from "@/lib/plants/photos";
@@ -32,6 +36,11 @@ export default async function PlantPage({ params, searchParams }: Props) {
   const justCreated = (await searchParams).novo === "1";
   if (!plant) notFound();
 
+  const user = await getCurrentUser();
+  const isPublic = plant.status === "active" || plant.status === "uncertain";
+  const sentRecently =
+    user && isPublic ? await fetchRecentReportKinds(await createClient(), plant.id) : new Set<never>();
+
   const { supabaseUrl } = getPublicEnv();
   const approximate = plant.precision === "approximate";
   const osmUrl = `https://www.openstreetmap.org/?mlat=${plant.lat}&mlon=${plant.lng}#map=${approximate ? 16 : 18}/${plant.lat}/${plant.lng}`;
@@ -49,7 +58,9 @@ export default async function PlantPage({ params, searchParams }: Props) {
 
       {plant.status === "removed" ? (
         <p role="note" className="rounded-xl border border-ink/20 bg-white p-4 font-medium text-ink">
-          Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página.
+          {plant.is_owner
+            ? "Você removeu este pé. Ele não aparece mais no mapa nem na busca; só você ainda vê esta página."
+            : "Este pé foi removido. Ele não aparece mais no mapa nem na busca."}
         </p>
       ) : null}
 
@@ -58,6 +69,10 @@ export default async function PlantPage({ params, searchParams }: Props) {
           Este pé está oculto e em revisão: algumas pessoas avisaram que a espécie pode estar errada. Um
           administrador vai conferir.
         </p>
+      ) : null}
+
+      {plant.status === "under_review" && user?.isAdmin ? (
+        <PlantReviewActions plantId={plant.id} speciesName={plant.species_name} refreshAfter />
       ) : null}
 
       {justCreated && plant.is_owner ? (
@@ -114,7 +129,16 @@ export default async function PlantPage({ params, searchParams }: Props) {
       ) : null}
 
       <dl className="grid gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:grid-cols-2">
-        <Detail term="Última confirmação">{formatLastConfirmed(plant.last_confirmed_at)}</Detail>
+        <Detail term="Última confirmação">
+          {formatLastConfirmed(plant.last_confirmed_at)}
+          {plant.not_found_count > 0 ? (
+            <span className="block text-sm text-ink-muted">
+              {plant.not_found_count === 1
+                ? "1 pessoa não encontrou desde então."
+                : `${plant.not_found_count} pessoas não encontraram desde então.`}
+            </span>
+          ) : null}
+        </Detail>
         <Detail term="Localização">
           {approximate
             ? "Aproximada: em algum lugar num raio de ~250 m do ponto"
@@ -143,6 +167,16 @@ export default async function PlantPage({ params, searchParams }: Props) {
         Abrir no OpenStreetMap
         <span className="sr-only"> (abre em nova aba)</span>
       </a>
+
+      {isPublic ? (
+        <PlantReportActions
+          plantId={plant.id}
+          speciesName={plant.species_name}
+          signedIn={user !== null}
+          available={availableReports({ isOwner: plant.is_owner, sentRecently })}
+          sentRecently={[...sentRecently]}
+        />
+      ) : null}
     </article>
   );
 }
