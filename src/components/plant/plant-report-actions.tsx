@@ -7,6 +7,7 @@ import { useState } from "react";
 import { sendReport, type ReportKind } from "@/lib/community/reports";
 import { plantErrorMessage } from "@/lib/plants/errors";
 import { createClient } from "@/lib/supabase/client";
+import { plantHref } from "@/lib/validation/map-filters";
 
 type Props = {
   plantId: string;
@@ -19,10 +20,9 @@ type Props = {
 };
 
 const THANKS: Record<ReportKind, string> = {
-  confirmed: "Obrigado! Você confirmou que o pé ainda está lá.",
-  not_found: "Obrigado pelo aviso. Se mais pessoas não encontrarem, o pé aparece como incerto no mapa.",
-  wrong_species:
-    "Obrigado pelo aviso. Se mais pessoas avisarem, o pé fica oculto até um administrador conferir.",
+  confirmed: "Confirmação registrada.",
+  not_found: "Aviso registrado. Com 3 avisos, o pé aparece como incerto no mapa.",
+  wrong_species: "Aviso registrado. Com 3 avisos, o pé fica oculto até um administrador conferir.",
 };
 
 const SENT: Record<ReportKind, string> = {
@@ -43,11 +43,11 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
     return (
       <Section>
         <p className="text-ink-muted">
-          Passou por este pé? Entre para confirmar que ele ainda está lá ou avisar se não encontrou.
+          Entre para confirmar que o pé ainda está lá ou avisar que não encontrou.
         </p>
         <Link
-          href={`/entrar?next=${encodeURIComponent(`/pe/${plantId}`)}`}
-          className="flex min-h-12 items-center justify-center rounded-xl border border-leaf-700 px-5 font-semibold text-leaf-800 hover:bg-leaf-50"
+          href={`/entrar?next=${encodeURIComponent(plantHref(plantId))}`}
+          className="btn btn-secondary min-h-12 px-5"
         >
           Entrar para confirmar ou avisar
         </Link>
@@ -81,7 +81,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
           onClick={() => send("confirmed")}
           disabled={busy}
           aria-busy={sending === "confirmed"}
-          className="min-h-12 rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800 disabled:opacity-70"
+          className="btn btn-primary min-h-12 px-5"
         >
           {sending === "confirmed" ? "Enviando…" : "Ainda está aqui"}
         </button>
@@ -94,7 +94,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming("not_found")}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink hover:bg-white"
+              className="btn btn-secondary min-h-11 px-4"
             >
               Não encontrei
             </button>
@@ -104,7 +104,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming("wrong_species")}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink hover:bg-white"
+              className="btn btn-secondary min-h-11 px-4"
             >
               A espécie está errada
             </button>
@@ -114,7 +114,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
         <div
           role="group"
           aria-label={confirming === "not_found" ? "Confirmar: não encontrei" : "Confirmar: espécie errada"}
-          className="flex flex-col gap-2 rounded-xl border border-ink/15 bg-white p-4"
+          className="box flex flex-col gap-2 p-4"
         >
           <p className="font-medium text-ink">
             {confirming === "not_found"
@@ -127,7 +127,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               onClick={() => send(confirming)}
               disabled={busy}
               aria-busy={busy}
-              className="min-h-11 rounded-xl bg-danger px-4 font-semibold text-white disabled:opacity-70"
+              className="btn btn-danger min-h-11 px-4"
             >
               {busy ? "Enviando…" : "Sim, enviar aviso"}
             </button>
@@ -135,7 +135,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
               type="button"
               onClick={() => setConfirming(null)}
               disabled={busy}
-              className="min-h-11 rounded-xl border border-ink/25 px-4 font-semibold text-ink"
+              className="btn btn-secondary min-h-11 px-4"
             >
               Cancelar
             </button>
@@ -168,7 +168,7 @@ function Section({ children }: { children: React.ReactNode }) {
   return (
     <section aria-labelledby="report-heading" className="flex flex-col gap-3">
       <h2 id="report-heading" className="text-lg font-bold text-leaf-900">
-        Você passou por aqui?
+        Este pé ainda está lá?
       </h2>
       {children}
     </section>

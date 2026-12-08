@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SpeciesEdit } from "@/components/admin/species-edit";
 import { SpeciesReviewActions } from "@/components/admin/species-review-actions";
+import type { Tag } from "@/components/search/search-form";
 import { fetchPendingSpecies, type PendingSpecies } from "@/lib/admin/moderation";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
@@ -48,13 +50,17 @@ export default async function SpeciesSuggestionsPage() {
       <AdminNav current="sugestoes" />
 
       {pending.length === 0 ? (
-        <p className="rounded-xl border border-ink/15 bg-white p-4 text-ink">
-          Nenhuma sugestão esperando aprovação.
-        </p>
+        <p className="text-ink-muted">Nenhuma sugestão esperando aprovação.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-5">
           {items.map(({ species, similar }) => (
-            <SuggestionItem key={species.id} species={species} similar={similar} tagLabel={tagLabel} />
+            <SuggestionItem
+              key={species.id}
+              species={species}
+              similar={similar}
+              tagLabel={tagLabel}
+              tags={tags.data ?? []}
+            />
           ))}
         </ul>
       )}
@@ -66,13 +72,15 @@ function SuggestionItem({
   species,
   similar,
   tagLabel,
+  tags,
 }: {
   species: PendingSpecies;
   similar: SpeciesMatch[];
   tagLabel: Map<string, string>;
+  tags: Tag[];
 }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4">
+    <li className="box flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">{species.main_common_name}</h2>
         {species.scientific_name ? <p className="text-ink-muted italic">{species.scientific_name}</p> : null}
@@ -95,7 +103,7 @@ function SuggestionItem({
       </dl>
 
       {similar.length > 0 ? (
-        <div role="note" className="rounded-lg border border-danger/30 p-3 text-sm text-ink">
+        <div role="note" className="rounded-lg border-2 border-ink bg-blush p-3 text-sm text-ink">
           <p className="font-semibold">Já existe espécie parecida. Confira se não é a mesma:</p>
           <ul className="mt-1 list-disc pl-5">
             {similar.map((match) => (
@@ -114,6 +122,17 @@ function SuggestionItem({
         </div>
       ) : null}
 
+      <SpeciesEdit
+        speciesId={species.id}
+        tags={tags}
+        current={{
+          mainCommonName: species.main_common_name,
+          scientificName: species.scientific_name,
+          otherNames: species.other_names,
+          tagSlugs: species.tag_slugs,
+          description: species.description,
+        }}
+      />
       <SpeciesReviewActions speciesId={species.id} name={species.main_common_name} />
     </li>
   );

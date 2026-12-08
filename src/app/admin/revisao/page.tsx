@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { AdminNav } from "@/components/admin/admin-nav";
+import { PhotoGallery } from "@/components/photos/photo-gallery";
 import { PlantReviewActions } from "@/components/admin/plant-review-actions";
 import { fetchReviewQueue, type ReviewQueueItem } from "@/lib/admin/moderation";
 import { requireAdmin } from "@/lib/auth/session";
@@ -10,6 +10,7 @@ import { getPublicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { plantPhotoUrl } from "@/lib/plants/photos";
 import { createClient } from "@/lib/supabase/server";
+import { plantHref } from "@/lib/validation/map-filters";
 
 export const metadata: Metadata = {
   title: "Pés em revisão",
@@ -33,9 +34,9 @@ export default async function ReviewQueuePage() {
       <AdminNav current="revisao" />
 
       {queue.length === 0 ? (
-        <p className="rounded-xl border border-ink/15 bg-white p-4 text-ink">Nenhum pé esperando revisão.</p>
+        <p className="text-ink-muted">Nenhum pé esperando revisão.</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-5">
           {queue.map((item) => (
             <QueueItem key={item.id} item={item} supabaseUrl={supabaseUrl} />
           ))}
@@ -47,7 +48,7 @@ export default async function ReviewQueuePage() {
 
 function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: string }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4">
+    <li className="box flex flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-lg font-bold text-leaf-900">Cadastrado como {item.species_name}</h2>
         {item.scientific_name ? (
@@ -64,28 +65,18 @@ function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: 
       </div>
 
       {item.photo_paths.length > 0 ? (
-        <ul aria-label="Fotos" className="flex gap-2 overflow-x-auto">
-          {item.photo_paths.map((path, index) => (
-            <li
-              key={path}
-              className="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg bg-leaf-50 sm:w-52"
-            >
-              <a href={plantPhotoUrl(supabaseUrl, path)} target="_blank" rel="noopener noreferrer">
-                <Image
-                  src={plantPhotoUrl(supabaseUrl, path)}
-                  alt={`Foto ${index + 1} (abre em tamanho grande em nova aba)`}
-                  fill
-                  unoptimized
-                  sizes="13rem"
-                  className="object-cover"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <PhotoGallery
+          photos={item.photo_paths.map((path, index) => ({
+            src: plantPhotoUrl(supabaseUrl, path),
+            alt: `foto ${index + 1} do pé cadastrado como ${item.species_name}`,
+          }))}
+          listClassName="scroll-slim flex gap-2 overflow-x-auto pb-2"
+          itemClassName="relative aspect-[4/3] w-40 shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-52"
+          sizes="13rem"
+        />
       ) : null}
 
-      <Link href={`/pe/${item.id}`} className="self-start text-sm font-semibold text-leaf-700 underline">
+      <Link href={plantHref(item.id)} className="self-start text-sm font-semibold text-leaf-700 underline">
         Ver a página do pé
       </Link>
 

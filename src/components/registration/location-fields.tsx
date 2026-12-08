@@ -81,7 +81,7 @@ export function LocationFields({ value, onChange, initial }: Props) {
           onClick={useMyLocation}
           disabled={locating}
           aria-busy={locating}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800 disabled:cursor-wait disabled:opacity-80"
+          className="btn btn-primary min-h-12 gap-2 px-5"
         >
           {locating ? "Procurando sua localização…" : "Usar minha localização"}
         </button>
@@ -113,7 +113,7 @@ export function LocationFields({ value, onChange, initial }: Props) {
           type="checkbox"
           checked={value.isPrivateProperty}
           onChange={(event) => setPrivate(event.target.checked)}
-          className="mt-0.5 size-6 shrink-0 accent-leaf-700"
+          className="mt-0.5 size-6 shrink-0 accent-ink"
         />
         <label htmlFor={privateId} className="flex flex-col">
           <span className="font-semibold text-ink">Fica em local particular</span>
@@ -153,14 +153,14 @@ function PrecisionOption(props: {
 }) {
   const id = useId();
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-ink/15 bg-white p-3 has-checked:border-leaf-700 has-checked:bg-leaf-50">
+    <div className="box flex items-start gap-3 p-3 has-checked:bg-mint">
       <input
         id={id}
         type="radio"
         name="precision"
         checked={props.checked}
         onChange={props.onSelect}
-        className="mt-0.5 size-6 shrink-0 accent-leaf-700"
+        className="mt-0.5 size-6 shrink-0 accent-ink"
       />
       <label htmlFor={id} className="flex flex-col">
         <span className="font-semibold text-ink">{props.title}</span>

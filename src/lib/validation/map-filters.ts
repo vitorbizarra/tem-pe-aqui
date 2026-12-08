@@ -38,3 +38,21 @@ export function mapFiltersToQuery(filters: MapFilters): string {
   const query = params.toString();
   return query ? `?${query}` : "";
 }
+
+/** Reads ?pe=<uuid>: the plant whose details are open over the map. */
+export function parsePlantParam(params: RawParams): string | null {
+  const plant = speciesIdSchema.safeParse(read(params, "pe"));
+  return plant.success ? plant.data : null;
+}
+
+/** Home URL with the given filters and, optionally, a plant's details open. */
+export function mapHref(filters: MapFilters, plantId: string | null = null): string {
+  const query = mapFiltersToQuery(filters);
+  if (!plantId) return `/${query}`;
+  return `/${query}${query ? "&" : "?"}pe=${plantId}`;
+}
+
+/** Link to a plant: the map with its details open. */
+export function plantHref(plantId: string): string {
+  return mapHref({ speciesId: null, tag: null }, plantId);
+}

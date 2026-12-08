@@ -14,6 +14,7 @@ import {
   TileLayer,
   useMap,
   useMapEvents,
+  ZoomControl,
 } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 
@@ -24,7 +25,6 @@ import { createClient } from "@/lib/supabase/client";
 import type { MapFilters } from "@/lib/validation/map-filters";
 
 import { plantIcon } from "./plant-icon";
-import { PlantPopupContent } from "./plant-popup";
 
 /** Brazil, south-west and north-east corners: the initial view fits the whole country on any screen. */
 const BRAZIL_BOUNDS: [[number, number], [number, number]] = [
@@ -35,32 +35,56 @@ const APPROXIMATE_RADIUS_M = 250;
 const FETCH_DEBOUNCE_MS = 300;
 const AREA_MIN_ZOOM = 14;
 
-export type MapFocus = { lat: number; lng: number; zoom: number; key: number };
+export type MapFocus = {
+  lat: number;
+  lng: number;
+  zoom: number;
+  /** Changes on every request, so asking twice for the same place still moves the map. */
+  key: number | string;
+  /** Only zoom in: keep the current zoom when it is already closer. */
+  atLeast?: boolean;
+};
 
 type Props = {
   filters: MapFilters;
   userLocation: Coordinates | null;
   focus: MapFocus | null;
+  /** Centers the picked plant. Separate from `focus` so either one can move the map. */
+  plantFocus: MapFocus | null;
+  selectedPlantId: string | null;
+  onSelectPlant: (plantId: string) => void;
 };
 
-export default function PlantMap({ filters, userLocation, focus }: Props) {
+export default function PlantMap({
+  filters,
+  userLocation,
+  focus,
+  plantFocus,
+  selectedPlantId,
+  onSelectPlant,
+}: Props) {
   return (
-    <div className="relative isolate">
+    <div className="relative isolate h-full w-full">
       <MapContainer
         bounds={BRAZIL_BOUNDS}
         minZoom={3}
         scrollWheelZoom
-        className="h-[60dvh] min-h-80 w-full rounded-xl border border-ink/15"
+        zoomControl={false}
+        className="h-full w-full"
         aria-label="Mapa com os pés cadastrados"
       >
+        {/* Top left is under the floating search on phones. */}
+        <ZoomControl position="bottomright" />
+        <ResizeWatcher />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
-        <PlantsLayer filters={filters} />
+        <PlantsLayer filters={filters} selectedPlantId={selectedPlantId} onSelectPlant={onSelectPlant} />
         {userLocation ? <UserLocationLayer location={userLocation} /> : null}
         <FocusController focus={focus} />
+        <FocusController focus={plantFocus} />
       </MapContainer>
     </div>
   );
@@ -72,7 +96,15 @@ type LoadState = {
   status: "idle" | "loading" | "error";
 };
 
-function PlantsLayer({ filters }: { filters: MapFilters }) {
+function PlantsLayer({
+  filters,
+  selectedPlantId,
+  onSelectPlant,
+}: {
+  filters: MapFilters;
+  selectedPlantId: string | null;
+  onSelectPlant: (plantId: string) => void;
+}) {
   const map = useMap();
   const [state, setState] = useState<LoadState>({ plants: [], truncated: false, status: "idle" });
   const lastKey = useRef<string | null>(null);
@@ -129,14 +161,13 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
             <Marker
               key={plant.id}
               position={[plant.lat, plant.lng]}
-              icon={plantIcon({ uncertain, approximate })}
+              icon={plantIcon({ uncertain, approximate, selected: plant.id === selectedPlantId })}
+              zIndexOffset={plant.id === selectedPlantId ? 1000 : 0}
               title={approximate ? `${plant.species_name} (localização aproximada)` : plant.species_name}
-              alt={plant.species_name}
-            >
-              <Popup>
-                <PlantPopupContent plant={plant} />
-              </Popup>
-            </Marker>
+              alt={`Ver pé de ${plant.species_name}`}
+              // Leaflet markers take Enter as a click, so this also works from the keyboard.
+              eventHandlers={{ click: () => onSelectPlant(plant.id) }}
+            />
           );
         })}
       </MarkerClusterGroup>
@@ -153,9 +184,9 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
                   radius={APPROXIMATE_RADIUS_M}
                   interactive={false}
                   pathOptions={{
-                    color: uncertain ? "#7d8a80" : "#23642d",
-                    fillColor: uncertain ? "#7d8a80" : "#2f7d3a",
-                    fillOpacity: uncertain ? 0.08 : 0.15,
+                    color: "#121212",
+                    fillColor: uncertain ? "#9e9e9e" : "#4fcf72",
+                    fillOpacity: uncertain ? 0.15 : 0.25,
                     weight: 2,
                     dashArray: "6 6",
                   }}
@@ -180,10 +211,10 @@ function MapNotice({ state }: { state: LoadState }) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 top-2 z-1000 flex justify-center px-2"
+      className="pointer-events-none absolute inset-x-0 top-18 z-1000 flex justify-center px-2 lg:top-3"
     >
       {message ? (
-        <span className="rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink shadow">
+        <span className="rounded-full border-2 border-ink bg-mint px-4 py-2 text-sm font-bold text-ink shadow-brutal-sm">
           {message}
         </span>
       ) : null}
@@ -213,10 +244,25 @@ function UserLocationLayer({ location }: { location: Coordinates }) {
   );
 }
 
+/** The map shrinks when the list opens; Leaflet only notices window resizes on its own. */
+function ResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 function FocusController({ focus }: { focus: MapFocus | null }) {
   const map = useMap();
   useEffect(() => {
-    if (focus) map.flyTo([focus.lat, focus.lng], focus.zoom, { duration: 0.8 });
+    if (!focus) return;
+    // A panel may have just resized the map: center on its new size.
+    map.invalidateSize({ pan: false });
+    const zoom = focus.atLeast ? Math.max(map.getZoom(), focus.zoom) : focus.zoom;
+    map.flyTo([focus.lat, focus.lng], zoom, { duration: 0.8 });
   }, [map, focus]);
   return null;
 }

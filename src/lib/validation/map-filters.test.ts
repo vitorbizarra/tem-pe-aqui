@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapFiltersToQuery, parseMapFilters } from "./map-filters";
+import { mapFiltersToQuery, mapHref, parseMapFilters, parsePlantParam, plantHref } from "./map-filters";
 
 const SPECIES_ID = "4f9c2a51-6d3e-4b8a-9c1f-2e7d5a0b3c4d";
 
@@ -47,5 +47,24 @@ describe("mapFiltersToQuery", () => {
   it("round-trips through parseMapFilters", () => {
     const filters = { speciesId: SPECIES_ID, tag: "religioso" };
     expect(parseMapFilters(new URLSearchParams(mapFiltersToQuery(filters)))).toEqual(filters);
+  });
+});
+
+describe("plant links", () => {
+  const PLANT_ID = "0b6d7c1e-3f2a-4e5b-8c9d-1a2b3c4d5e6f";
+
+  it("reads a valid plant id and drops anything else", () => {
+    expect(parsePlantParam({ pe: PLANT_ID })).toBe(PLANT_ID);
+    expect(parsePlantParam({ pe: "not-a-uuid" })).toBeNull();
+    expect(parsePlantParam({})).toBeNull();
+  });
+
+  it("keeps the filters when opening a plant", () => {
+    expect(mapHref({ speciesId: SPECIES_ID, tag: "cha" }, PLANT_ID)).toBe(
+      `/?especie=${SPECIES_ID}&uso=cha&pe=${PLANT_ID}`,
+    );
+    expect(mapHref({ speciesId: null, tag: null }, PLANT_ID)).toBe(`/?pe=${PLANT_ID}`);
+    expect(mapHref({ speciesId: null, tag: "cha" })).toBe("/?uso=cha");
+    expect(plantHref(PLANT_ID)).toBe(`/?pe=${PLANT_ID}`);
   });
 });

@@ -78,7 +78,10 @@ export function PhotoPicker({ photos, onChange, disabled = false }: Props) {
       {photos.length > 0 ? (
         <ul aria-label="Fotos adicionadas" className="grid grid-cols-3 gap-2">
           {photos.map((photo, index) => (
-            <li key={photo.id} className="relative aspect-square overflow-hidden rounded-xl bg-leaf-50">
+            <li
+              key={photo.id}
+              className="relative aspect-square overflow-hidden rounded-xl border-3 border-ink bg-leaf-50"
+            >
               {/* Local blob preview: next/image cannot optimize object URLs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.previewUrl} alt={`Foto ${index + 1}`} className="size-full object-cover" />
@@ -86,7 +89,7 @@ export function PhotoPicker({ photos, onChange, disabled = false }: Props) {
                 type="button"
                 onClick={() => remove(photo)}
                 disabled={disabled}
-                className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full bg-ink/75 text-xl text-white hover:bg-ink"
+                className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full border-2 border-ink bg-coral text-xl font-bold text-ink"
               >
                 <span aria-hidden="true">×</span>
                 <span className="sr-only">Remover foto {index + 1}</span>
@@ -111,7 +114,7 @@ export function PhotoPicker({ photos, onChange, disabled = false }: Props) {
           />
           <label
             htmlFor={inputId}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-leaf-600 px-5 font-semibold text-leaf-800 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-leaf-700 hover:bg-leaf-50"
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-3 border-dashed border-ink bg-white px-5 font-bold text-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink hover:bg-mint"
           >
             <CameraIcon />
             {photos.length === 0 ? "Tirar ou escolher foto" : "Adicionar outra foto"}

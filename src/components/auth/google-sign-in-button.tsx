@@ -39,7 +39,7 @@ export function GoogleSignInButton({ next }: Props) {
         onClick={handleClick}
         disabled={pending}
         aria-busy={pending}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-ink/20 bg-white px-5 text-base font-semibold text-ink shadow-sm transition hover:bg-leaf-50 disabled:cursor-wait disabled:opacity-70"
+        className="btn btn-secondary min-h-12 w-full gap-3 px-5 text-base"
       >
         <GoogleLogo />
         {pending ? "Abrindo o Google…" : "Entrar com Google"}

@@ -9,6 +9,7 @@ import { formatLastConfirmed } from "@/lib/format";
 import { fetchMyPlants, type MyPlant } from "@/lib/plants/mutations";
 import { plantPhotoUrl } from "@/lib/plants/photos";
 import { createClient } from "@/lib/supabase/server";
+import { plantHref } from "@/lib/validation/map-filters";
 
 export const metadata: Metadata = {
   title: "Meus pés",
@@ -26,7 +27,7 @@ const STATUS_LABEL: Record<string, { text: string; className: string } | undefin
 };
 
 export default async function MyPlantsPage() {
-  const user = await requireUser("/meus-pes");
+  await requireUser("/meus-pes");
   const plants = await fetchMyPlants(await createClient());
   const { supabaseUrl } = getPublicEnv();
 
@@ -43,22 +44,13 @@ export default async function MyPlantsPage() {
                 : `${plants.length} pés cadastrados por você.`}
           </p>
         </div>
-        <Link
-          href="/cadastrar"
-          className="flex min-h-12 items-center rounded-xl bg-leaf-700 px-5 font-semibold text-white hover:bg-leaf-800"
-        >
+        <Link href="/cadastrar" className="btn btn-primary min-h-12 px-5">
           Cadastrar um pé
         </Link>
       </div>
 
-      {user.isAdmin ? (
-        <Link href="/admin" className="self-start font-semibold text-leaf-700 underline sm:hidden">
-          Ir para a administração
-        </Link>
-      ) : null}
-
       {plants.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-4">
           {plants.map((plant) => (
             <PlantItem key={plant.id} plant={plant} supabaseUrl={supabaseUrl} />
           ))}
@@ -74,8 +66,8 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
   const isPublic = plant.status !== "under_review";
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:flex-row">
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-leaf-50 sm:w-32">
+    <li className="box flex flex-col gap-3 p-4 sm:flex-row">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg border-2 border-ink bg-leaf-50 sm:w-32">
         {firstPhoto ? (
           <Image
             src={plantPhotoUrl(supabaseUrl, firstPhoto)}
@@ -99,16 +91,13 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
         <div className="mt-2 flex flex-wrap items-start gap-2">
           {isPublic ? (
             <Link
-              href={`/pe/${plant.id}`}
+              href={plantHref(plant.id)}
               className="flex min-h-11 items-center rounded-xl px-4 font-semibold text-leaf-800 underline"
             >
               Ver<span className="sr-only"> pé de {plant.species_name}</span>
             </Link>
           ) : null}
-          <Link
-            href={`/meus-pes/${plant.id}/editar`}
-            className="flex min-h-11 items-center rounded-xl border border-leaf-700 px-4 font-semibold text-leaf-800 hover:bg-leaf-50"
-          >
+          <Link href={`/meus-pes/${plant.id}/editar`} className="btn btn-secondary min-h-11 px-4">
             Editar<span className="sr-only"> pé de {plant.species_name}</span>
           </Link>
           <RemovePlantButton plantId={plant.id} speciesName={plant.species_name} />

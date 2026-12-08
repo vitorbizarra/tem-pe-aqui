@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database";
+import type { SpeciesSuggestion } from "@/lib/validation/species-suggestion";
 
 type Client = SupabaseClient<Database>;
 type Functions = Database["public"]["Functions"];
@@ -43,5 +44,22 @@ export async function reviewSpecies(
   action: SpeciesReviewAction,
 ): Promise<void> {
   const { error } = await client.rpc("review_species", { species_id: speciesId, action });
+  if (error) throw error;
+}
+
+/** Admins fix a pending suggestion before approving it. Empty fields clear the value. */
+export async function updateSpeciesSuggestion(
+  client: Client,
+  speciesId: string,
+  species: SpeciesSuggestion,
+): Promise<void> {
+  const { error } = await client.rpc("update_species_suggestion", {
+    species_id: speciesId,
+    main_common_name: species.mainCommonName,
+    scientific_name: species.scientificName ?? "",
+    other_names: species.otherNames,
+    tag_slugs: species.tagSlugs,
+    description: species.description ?? "",
+  });
   if (error) throw error;
 }

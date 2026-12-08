@@ -14,6 +14,9 @@ type Props = {
   footer?: React.ReactNode;
   /** When nothing is found, offer to suggest the typed name as a new species. */
   offerSuggestion?: boolean;
+  /** Floating over the map: the label is read by screen readers only and the empty status line takes no room. */
+  compact?: boolean;
+  autoFocus?: boolean;
 };
 
 const DEBOUNCE_MS = 250;
@@ -26,6 +29,8 @@ export function SpeciesCombobox({
   onSelect,
   footer,
   offerSuggestion = false,
+  compact = false,
+  autoFocus = false,
 }: Props) {
   const inputId = useId();
   const listboxId = useId();
@@ -113,7 +118,7 @@ export function SpeciesCombobox({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-base font-semibold text-leaf-900">
+      <label htmlFor={inputId} className={compact ? "sr-only" : "text-base font-semibold text-leaf-900"}>
         {label}
       </label>
 
@@ -130,13 +135,15 @@ export function SpeciesCombobox({
           autoCapitalize="none"
           spellCheck={false}
           enterKeyHint="search"
+          // Only when the field opens in a panel the user just asked for.
+          autoFocus={autoFocus}
           placeholder={placeholder}
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
           onFocus={() => setOpen(true)}
           onBlur={() => window.setTimeout(() => setOpen(false), 150)}
           onKeyDown={handleKeyDown}
-          className="min-h-12 w-full rounded-xl border border-ink/25 bg-white px-4 text-base text-ink placeholder:text-ink-muted"
+          className="field min-h-12 px-4"
         />
 
         <ul
@@ -144,7 +151,7 @@ export function SpeciesCombobox({
           role="listbox"
           aria-label="Plantas encontradas"
           hidden={!showList || results.length === 0}
-          className="absolute inset-x-0 top-full z-1000 mt-1 max-h-80 overflow-y-auto rounded-xl border border-ink/15 bg-white py-1 shadow-lg"
+          className="absolute inset-x-0 top-full z-1000 mt-1 max-h-80 overflow-y-auto rounded-lg border-3 border-ink bg-white py-1 shadow-brutal"
         >
           {results.map((match, index) => {
             const alsoKnownAs =
@@ -161,7 +168,7 @@ export function SpeciesCombobox({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(match)}
                 onMouseEnter={() => setActiveIndex(index)}
-                className="flex min-h-12 cursor-pointer flex-col justify-center px-4 py-2 aria-selected:bg-leaf-50"
+                className="flex min-h-12 cursor-pointer flex-col justify-center px-4 py-2 aria-selected:bg-mint"
               >
                 <span className="font-semibold text-ink">{match.main_common_name}</span>
                 <span className="text-sm text-ink-muted">
@@ -175,7 +182,11 @@ export function SpeciesCombobox({
         </ul>
       </div>
 
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-ink-muted">
+      <p
+        role="status"
+        aria-live="polite"
+        className={compact && !statusMessage ? "sr-only" : "min-h-5 text-sm text-ink-muted"}
+      >
         {statusMessage}
       </p>
 
