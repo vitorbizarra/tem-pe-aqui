@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#23642d"/>
+  <!-- Map pin with a leaf inside; kept within the central 80% safe zone for maskable icons. -->
+  <path fill="#fbfaf6" d="M256 96c-70.7 0-128 56.4-128 126 0 92.4 128 194 128 194s128-101.6 128-194c0-69.6-57.3-126-128-126z"/>
+  <path fill="#2f7d3a" d="M311 160c-63 0-105 33-105 86 0 15 5 27 12 36l-18 18 11 11 18-18c9 7 21 12 36 12 53 0 86-42 86-105v-40h-40zm-55 132c-10 0-19-3-25-8l53-53-11-11-53 53c-5-6-8-15-8-25 0-40 37-68 90-69-1 53-6 113-46 113z"/>
+</svg>
