@@ -86,7 +86,7 @@ export function PlantDetails({ plant, user, sentRecently, justCreated, headingId
       ) : null}
 
       {plant.photo_paths.length > 0 ? (
-        <ul aria-label="Fotos" className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+        <ul aria-label="Fotos" className="scroll-slim -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
           {plant.photo_paths.map((path, index) => (
             <li
               key={path}

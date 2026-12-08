@@ -11,7 +11,7 @@ const LINKS: { section: Section; href: string; label: string }[] = [
 export function AdminNav({ current }: { current: Section }) {
   return (
     <nav aria-label="Administração">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-2">
+      <ul className="scroll-slim -mx-4 flex gap-2 overflow-x-auto px-4 pt-0.5 pb-2">
         {LINKS.map((link) => {
           const active = link.section === current;
           return (

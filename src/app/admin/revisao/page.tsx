@@ -65,7 +65,7 @@ function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: 
       </div>
 
       {item.photo_paths.length > 0 ? (
-        <ul aria-label="Fotos" className="flex gap-2 overflow-x-auto">
+        <ul aria-label="Fotos" className="scroll-slim flex gap-2 overflow-x-auto pb-2">
           {item.photo_paths.map((path, index) => (
             <li
               key={path}

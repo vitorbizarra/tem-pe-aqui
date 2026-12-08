@@ -133,6 +133,56 @@
   }
 }
 
+/*
+ * Scrollbars in the same style: green thumb with an ink border on a light
+ * track. Chrome, Edge and Safari use the ::-webkit-scrollbar rules (they ignore
+ * them once scrollbar-color is set, so that one is only for Firefox).
+ */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+  border-left: 2px solid var(--color-ink);
+}
+::-webkit-scrollbar-track:horizontal {
+  border-top: 2px solid var(--color-ink);
+  border-left: 0;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-lime);
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-leaf-600);
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-leaf-700);
+}
+::-webkit-scrollbar-corner {
+  background: var(--color-paper);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--color-leaf-600) var(--color-mint);
+    scrollbar-width: thin;
+  }
+}
+
+/* Chip rows that scroll sideways keep a slim bar so they don't look cut off. */
+.scroll-slim::-webkit-scrollbar {
+  height: 8px;
+}
+.scroll-slim::-webkit-scrollbar-track:horizontal {
+  border-top: 0;
+  background: transparent;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  border-width: 1px;
+}
+
 /* --- Map (Leaflet) in the same style. Prefixed with .leaflet-container to win over the plugin CSS. --- */
 .leaflet-container {
   font-family: inherit;
