@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import type { Tag } from "@/components/search/search-form";
 import { suggestSpecies } from "@/lib/community/species-suggestions";
 import { plantErrorMessage } from "@/lib/plants/errors";
 import { createClient } from "@/lib/supabase/client";
 import { firstIssue } from "@/lib/validation/plant-form";
-import { MAX_DESCRIPTION, speciesSuggestionSchema } from "@/lib/validation/species-suggestion";
+import { speciesSuggestionSchema } from "@/lib/validation/species-suggestion";
+
+import { EMPTY_SPECIES_FIELDS, SpeciesFields, type SpeciesFieldValues } from "./species-fields";
 
 type Props = {
   tags: Tag[];
@@ -16,56 +18,28 @@ type Props = {
   initialName: string;
 };
 
-const FIELD = "field";
-
 export function SpeciesSuggestionForm({ tags, initialName }: Props) {
   const router = useRouter();
-  const ids = {
-    name: useId(),
-    scientific: useId(),
-    scientificHint: useId(),
-    others: useId(),
-    othersHint: useId(),
-    description: useId(),
-  };
-
-  const [mainCommonName, setMainCommonName] = useState(initialName);
-  const [scientificName, setScientificName] = useState("");
-  const [otherNames, setOtherNames] = useState("");
-  const [tagSlugs, setTagSlugs] = useState<string[]>([]);
-  const [description, setDescription] = useState("");
+  const [values, setValues] = useState<SpeciesFieldValues>({
+    ...EMPTY_SPECIES_FIELDS,
+    mainCommonName: initialName,
+  });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentName, setSentName] = useState<string | null>(null);
-
-  function toggleTag(slug: string) {
-    setTagSlugs((current) =>
-      current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug],
-    );
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setSentName(null);
-    const parsed = speciesSuggestionSchema.safeParse({
-      mainCommonName,
-      scientificName,
-      otherNames,
-      tagSlugs,
-      description,
-    });
+    const parsed = speciesSuggestionSchema.safeParse(values);
     if (!parsed.success) return setError(firstIssue(parsed.error));
 
     setSending(true);
     try {
       await suggestSpecies(createClient(), parsed.data);
       setSentName(parsed.data.mainCommonName);
-      setMainCommonName("");
-      setScientificName("");
-      setOtherNames("");
-      setTagSlugs([]);
-      setDescription("");
+      setValues(EMPTY_SPECIES_FIELDS);
       router.refresh();
     } catch (caught) {
       setError(plantErrorMessage(caught));
@@ -76,90 +50,11 @@ export function SpeciesSuggestionForm({ tags, initialName }: Props) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <label htmlFor={ids.name} className="font-semibold text-leaf-900">
-          Nome popular
-        </label>
-        <input
-          id={ids.name}
-          value={mainCommonName}
-          onChange={(event) => setMainCommonName(event.target.value)}
-          maxLength={80}
-          required
-          autoComplete="off"
-          className={`${FIELD} min-h-12`}
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor={ids.scientific} className="font-semibold text-leaf-900">
-          Nome científico <span className="font-normal text-ink-muted">(opcional)</span>
-        </label>
-        <p id={ids.scientificHint} className="text-sm text-ink-muted">
-          Ex.: <i>Plectranthus barbatus</i>.
-        </p>
-        <input
-          id={ids.scientific}
-          value={scientificName}
-          onChange={(event) => setScientificName(event.target.value)}
-          maxLength={120}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-describedby={ids.scientificHint}
-          className={`${FIELD} min-h-12`}
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor={ids.others} className="font-semibold text-leaf-900">
-          Outros nomes <span className="font-normal text-ink-muted">(opcional)</span>
-        </label>
-        <p id={ids.othersHint} className="text-sm text-ink-muted">
-          Separados por vírgula.
-        </p>
-        <input
-          id={ids.others}
-          value={otherNames}
-          onChange={(event) => setOtherNames(event.target.value)}
-          autoComplete="off"
-          aria-describedby={ids.othersHint}
-          className={`${FIELD} min-h-12`}
-        />
-      </div>
-
-      <fieldset className="flex flex-col">
-        <legend className="mb-1 font-semibold text-leaf-900">
-          Para que se usa <span className="font-normal text-ink-muted">(opcional)</span>
-        </legend>
-        <div className="grid grid-cols-2 gap-x-4">
-          {tags.map((tag) => (
-            <label key={tag.slug} className="flex min-h-11 cursor-pointer items-center gap-3 text-ink">
-              <input
-                type="checkbox"
-                checked={tagSlugs.includes(tag.slug)}
-                onChange={() => toggleTag(tag.slug)}
-                className="size-5 accent-ink"
-              />
-              {tag.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor={ids.description} className="font-semibold text-leaf-900">
-          Como reconhecer <span className="font-normal text-ink-muted">(opcional)</span>
-        </label>
-        <textarea
-          id={ids.description}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          maxLength={MAX_DESCRIPTION}
-          rows={3}
-          className={`${FIELD} py-3`}
-        />
-      </div>
+      <SpeciesFields
+        values={values}
+        onChange={(change) => setValues((current) => ({ ...current, ...change }))}
+        tags={tags}
+      />
 
       {error ? (
         <p role="alert" className="font-medium text-danger">
