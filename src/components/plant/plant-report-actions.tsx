@@ -7,6 +7,7 @@ import { useState } from "react";
 import { sendReport, type ReportKind } from "@/lib/community/reports";
 import { plantErrorMessage } from "@/lib/plants/errors";
 import { createClient } from "@/lib/supabase/client";
+import { plantHref } from "@/lib/validation/map-filters";
 
 type Props = {
   plantId: string;
@@ -45,7 +46,7 @@ export function PlantReportActions({ plantId, speciesName, signedIn, available, 
           Entre para confirmar que o pé ainda está lá ou avisar que não encontrou.
         </p>
         <Link
-          href={`/entrar?next=${encodeURIComponent(`/pe/${plantId}`)}`}
+          href={`/entrar?next=${encodeURIComponent(plantHref(plantId))}`}
           className="btn btn-secondary min-h-12 px-5"
         >
           Entrar para confirmar ou avisar

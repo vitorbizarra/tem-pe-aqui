@@ -10,6 +10,7 @@ import { formatLastConfirmed } from "@/lib/format";
 import { fetchMyPlants, type MyPlant } from "@/lib/plants/mutations";
 import { plantPhotoUrl } from "@/lib/plants/photos";
 import { createClient } from "@/lib/supabase/server";
+import { plantHref } from "@/lib/validation/map-filters";
 
 export const metadata: Metadata = {
   title: "Meus pés",
@@ -105,7 +106,7 @@ function PlantItem({ plant, supabaseUrl }: { plant: MyPlant; supabaseUrl: string
         <div className="mt-2 flex flex-wrap items-start gap-2">
           {isPublic ? (
             <Link
-              href={`/pe/${plant.id}`}
+              href={plantHref(plant.id)}
               className="flex min-h-11 items-center rounded-xl px-4 font-semibold text-leaf-800 underline"
             >
               Ver<span className="sr-only"> pé de {plant.species_name}</span>

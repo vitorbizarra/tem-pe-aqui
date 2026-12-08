@@ -14,6 +14,7 @@ import { firstIssue, newPlantSchema } from "@/lib/validation/plant-form";
 import { LocationFields, locationProblem, type LocationValue } from "./location-fields";
 import { NotesField } from "./notes-field";
 import { PhotoPicker, type PickedPhoto } from "./photo-picker";
+import { plantHref } from "@/lib/validation/map-filters";
 
 const STEPS = ["Qual planta?", "Onde fica?", "Fotos e observações"] as const;
 const STEP_SHORT = ["Planta", "Local", "Fotos"] as const;
@@ -102,7 +103,7 @@ export function PlantRegistrationForm() {
       }
       setProgress("Salvando o cadastro…");
       const plantId = await createPlant(client, parsed.data, uploaded);
-      router.push(`/pe/${plantId}?novo=1`);
+      router.push(`${plantHref(plantId)}&novo=1`);
     } catch (caught) {
       await discardPlantPhotos(client, uploaded).catch(() => {});
       setError(caught instanceof Error && !("code" in caught) ? caught.message : plantErrorMessage(caught));

@@ -10,6 +10,7 @@ import { getPublicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
 import { plantPhotoUrl } from "@/lib/plants/photos";
 import { createClient } from "@/lib/supabase/server";
+import { plantHref } from "@/lib/validation/map-filters";
 
 export const metadata: Metadata = {
   title: "Pés em revisão",
@@ -85,7 +86,7 @@ function QueueItem({ item, supabaseUrl }: { item: ReviewQueueItem; supabaseUrl: 
         </ul>
       ) : null}
 
-      <Link href={`/pe/${item.id}`} className="self-start text-sm font-semibold text-leaf-700 underline">
+      <Link href={plantHref(item.id)} className="self-start text-sm font-semibold text-leaf-700 underline">
         Ver a página do pé
       </Link>
 
