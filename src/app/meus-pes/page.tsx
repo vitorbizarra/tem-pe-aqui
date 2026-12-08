@@ -26,7 +26,7 @@ const STATUS_LABEL: Record<string, { text: string; className: string } | undefin
 };
 
 export default async function MyPlantsPage() {
-  await requireUser("/meus-pes");
+  const user = await requireUser("/meus-pes");
   const plants = await fetchMyPlants(await createClient());
   const { supabaseUrl } = getPublicEnv();
 
@@ -50,6 +50,12 @@ export default async function MyPlantsPage() {
           Cadastrar um pé
         </Link>
       </div>
+
+      {user.isAdmin ? (
+        <Link href="/admin" className="self-start font-semibold text-leaf-700 underline sm:hidden">
+          Ir para a administração
+        </Link>
+      ) : null}
 
       {plants.length > 0 ? (
         <ul className="flex flex-col gap-3">
