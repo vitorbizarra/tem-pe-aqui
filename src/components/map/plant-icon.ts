@@ -2,6 +2,7 @@ import L from "leaflet";
 
 const GREEN = "#6fdc8c";
 const GREY = "#bdbdbd";
+const SUN = "#ffd23f";
 const INK = "#121212";
 const LEAF = `<path d="M21.5 9.5c-6.6 0-10.5 3.1-10.5 8.1 0 1.5.5 2.7 1.2 3.6l-2 2 1.1 1.1 2-2c.9.7 2.1 1.2 3.6 1.2 5 0 8.1-3.9 8.1-10.5v-3.5h-3.5z" fill="${INK}"/>`;
 
@@ -24,18 +25,23 @@ function areaSvg(fill: string) {
 
 const cache = new Map<string, L.DivIcon>();
 
-/** Map icon for a plant: pin for exact, round badge for approximate; grey when uncertain. */
+/**
+ * Map icon for a plant: pin for exact, round badge for approximate; grey when
+ * uncertain, yellow when its details are open.
+ */
 export function plantIcon({
   uncertain,
   approximate,
+  selected = false,
 }: {
   uncertain: boolean;
   approximate: boolean;
+  selected?: boolean;
 }): L.DivIcon {
-  const key = `${uncertain}-${approximate}`;
+  const key = `${uncertain}-${approximate}-${selected}`;
   let icon = cache.get(key);
   if (!icon) {
-    const fill = uncertain ? GREY : GREEN;
+    const fill = selected ? SUN : uncertain ? GREY : GREEN;
     icon = approximate
       ? L.divIcon({
           html: areaSvg(fill),

@@ -1,25 +1,31 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { PlantMap, type MapFocus } from "@/components/map/plant-map-loader";
 import { getCurrentPosition, GeolocationFailure, type Coordinates } from "@/lib/geo/geolocation";
 import { fetchNearbyPlants, type NearbyPlant } from "@/lib/plants/queries";
 import { createClient } from "@/lib/supabase/client";
-import type { MapFilters } from "@/lib/validation/map-filters";
-
+import { mapHref, type MapFilters } from "@/lib/validation/map-filters";
 import { SearchForm, SearchIcon, type Tag } from "@/components/search/search-form";
 
 import { NearbyList } from "./nearby-list";
 
 const NEARBY_RADIUS_M = 10000;
 const NEAR_ME_ZOOM = 15;
+const PLANT_ZOOM = 17;
+const APPROXIMATE_PLANT_ZOOM = 16;
 
 type Props = {
   filters: MapFilters;
   speciesName: string | null;
   /** Usage tags offered as filters. */
   tags: Tag[];
+  /** Plant in ?pe=, whose details are open over the map. */
+  selectedPlant: { id: string; lat: number; lng: number; approximate: boolean } | null;
+  /** Its details, rendered on the server. */
+  details: ReactNode;
 };
 
 type Keyed<T> = { key: string; value: T };
@@ -30,8 +36,12 @@ type Keyed<T> = { key: string; value: T };
  * Desktop: search and list in a side panel. Location is requested only when
  * the user taps the button.
  */
-export function PlantExplorer({ filters, speciesName, tags }: Props) {
+export function PlantExplorer({ filters, speciesName, tags, selectedPlant, details }: Props) {
+  const router = useRouter();
   const listId = useId();
+  const detailsRef = useRef<HTMLDivElement>(null);
+  // Plant picked on the map whose details are still loading.
+  const [pendingPlantId, setPendingPlantId] = useState<string | null>(null);
   const searchTitleId = useId();
   const searchDialog = useRef<HTMLDialogElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -87,6 +97,44 @@ export function PlantExplorer({ filters, speciesName, tags }: Props) {
     }
   }
 
+  const selectedId = selectedPlant?.id ?? null;
+  const detailsLoading = pendingPlantId !== null && pendingPlantId !== selectedId;
+  const detailsOpen = selectedId !== null || detailsLoading;
+
+  // Fly to the plant whose details just opened, closer if the map is far out.
+  const plantFocus = useMemo<MapFocus | null>(
+    () =>
+      selectedPlant
+        ? {
+            lat: selectedPlant.lat,
+            lng: selectedPlant.lng,
+            zoom: selectedPlant.approximate ? APPROXIMATE_PLANT_ZOOM : PLANT_ZOOM,
+            key: selectedPlant.id,
+            atLeast: true,
+          }
+        : null,
+    // Only a different plant should move the map, not a refresh of the same one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedId],
+  );
+
+  // Move focus to the details so keyboard and screen reader users land on them.
+  useEffect(() => {
+    if (selectedId) detailsRef.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, [selectedId]);
+
+  function selectPlant(plantId: string) {
+    if (plantId === selectedId) return;
+    setPendingPlantId(plantId);
+    // Push, so the phone's back button closes the details.
+    router.push(mapHref(filters, plantId), { scroll: false });
+  }
+
+  function closeDetails() {
+    setPendingPlantId(null);
+    router.replace(mapHref(filters), { scroll: false });
+  }
+
   function openSearch() {
     setSearchOpen(true);
     searchDialog.current?.showModal();
@@ -111,13 +159,13 @@ export function PlantExplorer({ filters, speciesName, tags }: Props) {
       {/* Phones: the children of this panel are laid out by the outer column (the list
           sits under the map). Desktop: a side panel with the search on top. */}
       <div className="contents lg:flex lg:w-96 lg:shrink-0 lg:flex-col lg:border-r-3 lg:border-ink lg:bg-paper">
-        <div className="border-b-3 border-ink px-4 py-4 max-lg:hidden">
+        <div className={`border-b-3 border-ink px-4 py-4 max-lg:hidden ${detailsOpen ? "lg:hidden" : ""}`}>
           <SearchForm key={formKey} tags={tags} filters={filters} speciesName={speciesName} autoApply />
         </div>
 
         <section
           aria-labelledby="nearby-heading"
-          className={`z-1100 flex max-h-[45%] min-h-0 flex-col border-t-3 border-ink bg-paper max-lg:order-last lg:max-h-none lg:flex-1 lg:border-t-0 ${location ? "" : "max-lg:hidden"}`}
+          className={`z-1100 flex max-h-[45%] min-h-0 flex-col border-t-3 border-ink bg-paper max-lg:order-last lg:max-h-none lg:flex-1 lg:border-t-0 ${location && !detailsOpen ? "" : "max-lg:hidden"} ${detailsOpen ? "lg:hidden" : ""}`}
         >
           <div className="flex flex-col gap-2 px-4 pt-3 pb-3 lg:pb-2">
             <div className="flex items-center justify-between gap-3">
@@ -161,7 +209,7 @@ export function PlantExplorer({ filters, speciesName, tags }: Props) {
             id={listId}
             aria-live="polite"
             aria-busy={listLoading}
-            className={`min-h-0 flex-1 overflow-y-auto px-4 pb-4 ${location && listOpen ? "" : "max-lg:hidden"} ${location ? "" : "lg:hidden"}`}
+            className={`relative min-h-0 flex-1 overflow-y-auto px-4 pb-4 ${location && listOpen ? "" : "max-lg:hidden"} ${location ? "" : "lg:hidden"}`}
           >
             {listLoading ? (
               <p className="text-ink-muted">Buscando pés próximos…</p>
@@ -172,16 +220,50 @@ export function PlantExplorer({ filters, speciesName, tags }: Props) {
             ) : (
               <NearbyList
                 plants={nearby?.value ?? []}
+                hrefFor={(plantId) => mapHref(filters, plantId)}
+                onPick={setPendingPlantId}
                 radiusKm={NEARBY_RADIUS_M / 1000}
                 speciesName={speciesName}
               />
             )}
           </div>
         </section>
+
+        {detailsOpen ? (
+          <div
+            ref={detailsRef}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") closeDetails();
+            }}
+            className="relative z-1100 flex h-[55%] min-h-0 flex-col border-t-3 border-ink bg-paper max-lg:order-last lg:h-auto lg:flex-1 lg:border-t-0"
+          >
+            <button
+              type="button"
+              onClick={closeDetails}
+              className="btn btn-secondary absolute top-3 right-3 z-10 size-11 min-h-11 p-0 text-xl"
+            >
+              <span aria-hidden="true">×</span>
+              <span className="sr-only">Fechar detalhes</span>
+            </button>
+            <div
+              className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6"
+              aria-busy={detailsLoading}
+            >
+              {detailsLoading ? <p className="pt-2 text-ink-muted">Carregando o pé…</p> : details}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="relative min-h-0 flex-1">
-        <PlantMap filters={filters} userLocation={location} focus={focus} />
+        <PlantMap
+          filters={filters}
+          userLocation={location}
+          focus={focus}
+          plantFocus={plantFocus}
+          selectedPlantId={selectedId}
+          onSelectPlant={selectPlant}
+        />
 
         {/* Phones: only two controls over the map. */}
         <button

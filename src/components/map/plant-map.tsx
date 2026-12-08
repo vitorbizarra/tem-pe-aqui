@@ -25,7 +25,6 @@ import { createClient } from "@/lib/supabase/client";
 import type { MapFilters } from "@/lib/validation/map-filters";
 
 import { plantIcon } from "./plant-icon";
-import { PlantPopupContent } from "./plant-popup";
 
 /** Brazil, south-west and north-east corners: the initial view fits the whole country on any screen. */
 const BRAZIL_BOUNDS: [[number, number], [number, number]] = [
@@ -36,15 +35,34 @@ const APPROXIMATE_RADIUS_M = 250;
 const FETCH_DEBOUNCE_MS = 300;
 const AREA_MIN_ZOOM = 14;
 
-export type MapFocus = { lat: number; lng: number; zoom: number; key: number };
+export type MapFocus = {
+  lat: number;
+  lng: number;
+  zoom: number;
+  /** Changes on every request, so asking twice for the same place still moves the map. */
+  key: number | string;
+  /** Only zoom in: keep the current zoom when it is already closer. */
+  atLeast?: boolean;
+};
 
 type Props = {
   filters: MapFilters;
   userLocation: Coordinates | null;
   focus: MapFocus | null;
+  /** Centers the picked plant. Separate from `focus` so either one can move the map. */
+  plantFocus: MapFocus | null;
+  selectedPlantId: string | null;
+  onSelectPlant: (plantId: string) => void;
 };
 
-export default function PlantMap({ filters, userLocation, focus }: Props) {
+export default function PlantMap({
+  filters,
+  userLocation,
+  focus,
+  plantFocus,
+  selectedPlantId,
+  onSelectPlant,
+}: Props) {
   return (
     <div className="relative isolate h-full w-full">
       <MapContainer
@@ -63,9 +81,10 @@ export default function PlantMap({ filters, userLocation, focus }: Props) {
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
-        <PlantsLayer filters={filters} />
+        <PlantsLayer filters={filters} selectedPlantId={selectedPlantId} onSelectPlant={onSelectPlant} />
         {userLocation ? <UserLocationLayer location={userLocation} /> : null}
         <FocusController focus={focus} />
+        <FocusController focus={plantFocus} />
       </MapContainer>
     </div>
   );
@@ -77,7 +96,15 @@ type LoadState = {
   status: "idle" | "loading" | "error";
 };
 
-function PlantsLayer({ filters }: { filters: MapFilters }) {
+function PlantsLayer({
+  filters,
+  selectedPlantId,
+  onSelectPlant,
+}: {
+  filters: MapFilters;
+  selectedPlantId: string | null;
+  onSelectPlant: (plantId: string) => void;
+}) {
   const map = useMap();
   const [state, setState] = useState<LoadState>({ plants: [], truncated: false, status: "idle" });
   const lastKey = useRef<string | null>(null);
@@ -134,14 +161,13 @@ function PlantsLayer({ filters }: { filters: MapFilters }) {
             <Marker
               key={plant.id}
               position={[plant.lat, plant.lng]}
-              icon={plantIcon({ uncertain, approximate })}
+              icon={plantIcon({ uncertain, approximate, selected: plant.id === selectedPlantId })}
+              zIndexOffset={plant.id === selectedPlantId ? 1000 : 0}
               title={approximate ? `${plant.species_name} (localização aproximada)` : plant.species_name}
-              alt={plant.species_name}
-            >
-              <Popup>
-                <PlantPopupContent plant={plant} />
-              </Popup>
-            </Marker>
+              alt={`Ver pé de ${plant.species_name}`}
+              // Leaflet markers take Enter as a click, so this also works from the keyboard.
+              eventHandlers={{ click: () => onSelectPlant(plant.id) }}
+            />
           );
         })}
       </MarkerClusterGroup>
@@ -232,7 +258,11 @@ function ResizeWatcher() {
 function FocusController({ focus }: { focus: MapFocus | null }) {
   const map = useMap();
   useEffect(() => {
-    if (focus) map.flyTo([focus.lat, focus.lng], focus.zoom, { duration: 0.8 });
+    if (!focus) return;
+    // A panel may have just resized the map: center on its new size.
+    map.invalidateSize({ pan: false });
+    const zoom = focus.atLeast ? Math.max(map.getZoom(), focus.zoom) : focus.zoom;
+    map.flyTo([focus.lat, focus.lng], zoom, { duration: 0.8 });
   }, [map, focus]);
   return null;
 }

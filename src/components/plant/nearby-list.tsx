@@ -7,9 +7,13 @@ type Props = {
   plants: NearbyPlant[];
   radiusKm: number;
   speciesName: string | null;
+  /** Link that opens a plant's details over the map. */
+  hrefFor: (plantId: string) => string;
+  /** Told when a plant is picked, before its details load. */
+  onPick?: (plantId: string) => void;
 };
 
-export function NearbyList({ plants, radiusKm, speciesName }: Props) {
+export function NearbyList({ plants, radiusKm, speciesName, hrefFor, onPick }: Props) {
   if (plants.length === 0) {
     return (
       <p className="text-ink-muted">
@@ -30,7 +34,9 @@ export function NearbyList({ plants, radiusKm, speciesName }: Props) {
       {plants.map((plant) => (
         <li key={plant.id}>
           <Link
-            href={`/pe/${plant.id}`}
+            href={hrefFor(plant.id)}
+            scroll={false}
+            onClick={() => onPick?.(plant.id)}
             className="box flex flex-col gap-1 px-4 py-3 transition-[translate,box-shadow] duration-75 hover:-translate-y-px hover:bg-sun active:translate-x-1 active:translate-y-1 active:shadow-none"
           >
             <span className="flex items-baseline justify-between gap-3">
