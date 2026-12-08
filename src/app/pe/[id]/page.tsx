@@ -5,6 +5,9 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 
+import { PlantReportActions } from "@/components/plant/plant-report-actions";
+import { getCurrentUser } from "@/lib/auth/session";
+import { availableReports, fetchRecentReportKinds } from "@/lib/community/reports";
 import { getPublicEnv } from "@/lib/env";
 import { formatLastConfirmed } from "@/lib/format";
 import { plantPhotoUrl } from "@/lib/plants/photos";
@@ -31,6 +34,11 @@ export default async function PlantPage({ params, searchParams }: Props) {
   const plant = await loadPlant((await params).id);
   const justCreated = (await searchParams).novo === "1";
   if (!plant) notFound();
+
+  const user = await getCurrentUser();
+  const isPublic = plant.status === "active" || plant.status === "uncertain";
+  const sentRecently =
+    user && isPublic ? await fetchRecentReportKinds(await createClient(), plant.id) : new Set<never>();
 
   const { supabaseUrl } = getPublicEnv();
   const approximate = plant.precision === "approximate";
@@ -114,7 +122,16 @@ export default async function PlantPage({ params, searchParams }: Props) {
       ) : null}
 
       <dl className="grid gap-3 rounded-xl border border-ink/15 bg-white p-4 sm:grid-cols-2">
-        <Detail term="Última confirmação">{formatLastConfirmed(plant.last_confirmed_at)}</Detail>
+        <Detail term="Última confirmação">
+          {formatLastConfirmed(plant.last_confirmed_at)}
+          {plant.not_found_count > 0 ? (
+            <span className="block text-sm text-ink-muted">
+              {plant.not_found_count === 1
+                ? "1 pessoa não encontrou desde então."
+                : `${plant.not_found_count} pessoas não encontraram desde então.`}
+            </span>
+          ) : null}
+        </Detail>
         <Detail term="Localização">
           {approximate
             ? "Aproximada: em algum lugar num raio de ~250 m do ponto"
@@ -143,6 +160,16 @@ export default async function PlantPage({ params, searchParams }: Props) {
         Abrir no OpenStreetMap
         <span className="sr-only"> (abre em nova aba)</span>
       </a>
+
+      {isPublic ? (
+        <PlantReportActions
+          plantId={plant.id}
+          speciesName={plant.species_name}
+          signedIn={user !== null}
+          available={availableReports({ isOwner: plant.is_owner, sentRecently })}
+          sentRecently={[...sentRecently]}
+        />
+      ) : null}
     </article>
   );
 }
