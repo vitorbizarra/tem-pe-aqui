@@ -21,6 +21,12 @@ export async function SiteHeader() {
         </Link>
 
         <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/mapa"
+            className="flex min-h-11 items-center rounded-lg px-3 text-sm font-bold text-ink underline hover:bg-mint max-sm:hidden"
+          >
+            Mapa
+          </Link>
           <Link href="/cadastrar" className="btn btn-primary min-h-11 gap-1 px-3 text-sm">
             <span aria-hidden="true" className="text-lg leading-none">
               +

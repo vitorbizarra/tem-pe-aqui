@@ -15,7 +15,7 @@ type Props = {
 const ITEM = "flex min-h-12 w-full items-center px-4 text-left font-bold text-ink hover:bg-mint";
 
 /**
- * Phones: the avatar opens a small menu with Meus pés, the admin area and
+ * Phones: the avatar opens a small menu with Mapa, Meus pés, the admin area and
  * Sair, so the header fits at 360px. Native popover: closes on Esc and on a
  * tap outside.
  */
@@ -52,6 +52,11 @@ export function AccountMenu({ firstName, initial, isAdmin }: Props) {
       >
         <nav aria-label="Conta">
           <ul>
+            <li>
+              <Link href="/mapa" className={ITEM}>
+                Mapa
+              </Link>
+            </li>
             <li>
               <Link href="/meus-pes" className={ITEM}>
                 Meus pés
