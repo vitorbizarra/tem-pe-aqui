@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { signOut } from "@/app/auth/actions";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { LeafMark } from "@/components/layout/leaf-mark";
 import { initialOf } from "@/lib/auth/display-name";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -15,7 +16,7 @@ export async function SiteHeader() {
           href="/"
           className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-bold tracking-tight whitespace-nowrap text-ink max-[400px]:text-lg"
         >
-          <LeafMark />
+          <LeafMark className="size-8 fill-lime" />
           Tem Pé Aqui
         </Link>
 
@@ -75,13 +76,5 @@ export async function SiteHeader() {
         </nav>
       </div>
     </header>
-  );
-}
-
-function LeafMark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 fill-lime stroke-ink [stroke-width:1.2]">
-      <path d="M20.5 3.5C12 3.5 5 7.6 5 14.6c0 2 .7 3.6 1.7 4.8L4.3 21.8l1.4 1.4 2.4-2.4c1.2 1 2.8 1.7 4.8 1.7 7 0 11.1-7 11.1-15.5V3.5h-3.5zM12.9 20.5c-1.4 0-2.6-.4-3.4-1.1l7.2-7.2-1.4-1.4-7.2 7.2c-.7-.9-1.1-2-1.1-3.4 0-5.4 5.2-9 12.2-9.1-.1 7-3.7 15-6.3 15z" />
-    </svg>
   );
 }
