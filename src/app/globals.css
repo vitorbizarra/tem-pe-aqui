@@ -30,6 +30,14 @@
   --shadow-brutal-sm: 3px 3px 0 0 var(--color-ink);
   --shadow-brutal: 4px 4px 0 0 var(--color-ink);
   --shadow-brutal-lg: 6px 6px 0 0 var(--color-ink);
+
+  /* Landing page plant ticker: the list is rendered twice, so -50% loops seamlessly. */
+  --animate-marquee: marquee 45s linear infinite;
+  @keyframes marquee {
+    to {
+      transform: translateX(calc(-50% - 1rem)); /* half of the list's gap-8 */
+    }
+  }
 }
 
 @theme inline {
@@ -64,6 +72,14 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+
+    /*
+     * The landing page's plant ticker keeps its slow loop: squashed to 0.01ms it
+     * would flicker. It must sit in this layer to beat the rule above.
+     */
+    .marquee .animate-marquee {
+      animation-duration: 45s !important;
     }
   }
 }
@@ -169,6 +185,11 @@
     scrollbar-color: var(--color-leaf-600) var(--color-mint);
     scrollbar-width: thin;
   }
+}
+
+/* Plant ticker on the landing page: loops forever and pauses under the pointer. */
+.marquee:hover .animate-marquee {
+  animation-play-state: paused;
 }
 
 /* Chip rows that scroll sideways keep a slim bar so they don't look cut off. */

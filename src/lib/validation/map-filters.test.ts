@@ -61,10 +61,10 @@ describe("plant links", () => {
 
   it("keeps the filters when opening a plant", () => {
     expect(mapHref({ speciesId: SPECIES_ID, tag: "cha" }, PLANT_ID)).toBe(
-      `/?especie=${SPECIES_ID}&uso=cha&pe=${PLANT_ID}`,
+      `/mapa?especie=${SPECIES_ID}&uso=cha&pe=${PLANT_ID}`,
     );
-    expect(mapHref({ speciesId: null, tag: null }, PLANT_ID)).toBe(`/?pe=${PLANT_ID}`);
-    expect(mapHref({ speciesId: null, tag: "cha" })).toBe("/?uso=cha");
-    expect(plantHref(PLANT_ID)).toBe(`/?pe=${PLANT_ID}`);
+    expect(mapHref({ speciesId: null, tag: null }, PLANT_ID)).toBe(`/mapa?pe=${PLANT_ID}`);
+    expect(mapHref({ speciesId: null, tag: "cha" })).toBe("/mapa?uso=cha");
+    expect(plantHref(PLANT_ID)).toBe(`/mapa?pe=${PLANT_ID}`);
   });
 });

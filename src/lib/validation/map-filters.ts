@@ -45,11 +45,11 @@ export function parsePlantParam(params: RawParams): string | null {
   return plant.success ? plant.data : null;
 }
 
-/** Home URL with the given filters and, optionally, a plant's details open. */
+/** Map URL with the given filters and, optionally, a plant's details open. */
 export function mapHref(filters: MapFilters, plantId: string | null = null): string {
   const query = mapFiltersToQuery(filters);
-  if (!plantId) return `/${query}`;
-  return `/${query}${query ? "&" : "?"}pe=${plantId}`;
+  if (!plantId) return `/mapa${query}`;
+  return `/mapa${query}${query ? "&" : "?"}pe=${plantId}`;
 }
 
 /** Link to a plant: the map with its details open. */

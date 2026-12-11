@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-ink-muted">
         O endereço pode estar errado, ou o pé pode ter sido removido ou estar em revisão.
       </p>
-      <Link href="/" className="font-semibold text-leaf-700 underline">
+      <Link href="/mapa" className="font-semibold text-leaf-700 underline">
         Voltar para o mapa
       </Link>
     </div>

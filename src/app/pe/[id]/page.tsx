@@ -11,7 +11,7 @@ type Props = {
 /** Old and shared plant links: a plant's details now open over the map. */
 export default async function PlantPage({ params, searchParams }: Props) {
   const { id } = await params;
-  if (!z.uuid().safeParse(id).success) redirect("/");
+  if (!z.uuid().safeParse(id).success) redirect("/mapa");
   const justCreated = (await searchParams).novo === "1";
   redirect(`${plantHref(id)}${justCreated ? "&novo=1" : ""}`);
 }
