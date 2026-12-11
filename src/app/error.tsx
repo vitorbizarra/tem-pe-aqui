@@ -20,7 +20,7 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
           Tentar de novo
         </button>
         <Link
-          href="/"
+          href="/mapa"
           className="flex min-h-12 items-center rounded-xl px-5 font-semibold text-leaf-700 underline"
         >
           Voltar para o mapa

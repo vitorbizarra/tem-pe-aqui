@@ -39,7 +39,7 @@ export function SearchForm({ tags, filters, speciesName, autoApply = false, onAp
   const [tag, setTag] = useState<string | null>(filters.tag);
 
   function apply(next: { species: Species | null; tag: string | null }) {
-    router.replace(`/${mapFiltersToQuery({ speciesId: next.species?.id ?? null, tag: next.tag })}`, {
+    router.replace(`/mapa${mapFiltersToQuery({ speciesId: next.species?.id ?? null, tag: next.tag })}`, {
       scroll: false,
     });
     onApplied?.();
@@ -57,7 +57,7 @@ export function SearchForm({ tags, filters, speciesName, autoApply = false, onAp
   }
 
   return (
-    <form action="/" method="get" onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form action="/mapa" method="get" onSubmit={handleSubmit} className="flex flex-col gap-4">
       {species ? <input type="hidden" name="especie" value={species.id} /> : null}
 
       <SpeciesCombobox
